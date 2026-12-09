@@ -65,6 +65,7 @@ def mkuser(
     status=SubscriptionStatus.PENDING,
     period_end=None,
     preapproval_id=None,
+    mp_payer_email=None,
 ):
     db = TestingSession()
     user = User(
@@ -75,6 +76,7 @@ def mkuser(
         subscription_status=status,
         current_period_end=period_end,
         mp_preapproval_id=preapproval_id,
+        mp_payer_email=mp_payer_email,
     )
     db.add(user)
     db.commit()
@@ -151,7 +153,7 @@ mp.settings.mp_webhook_secret = SECRET
 # ---------------------------------------------------------------------------
 # create_preapproval payload (no plan, no free trial)
 # ---------------------------------------------------------------------------
-uid, headers = mkuser("payload@test.com")
+uid, headers = mkuser("payload@test.com", mp_payer_email="payer-account@test.com")
 captured = {}
 
 
@@ -190,6 +192,11 @@ check("create: amount/currency", body.get("auto_recurring", {}).get("transaction
 check("create: no free_trial", "free_trial" not in body.get("auto_recurring", {}))
 check("create: no repetitions", "repetitions" not in body.get("auto_recurring", {}))
 check(
+    "create: payer_email uses saved MP email",
+    body.get("payer_email") == "payer-account@test.com",
+)
+check("create: payer_email not the login email", body.get("payer_email") != "payload@test.com")
+check(
     "create: back_url normalized HTTPS without fragment",
     body.get("back_url") == "https://swimcoach.test/return/",
 )
@@ -199,6 +206,20 @@ check(
     body.get("notification_url") == "https://swimcoach.test/api/subscription/webhook",
 )
 check("create: external_reference", body.get("external_reference") == f"user_{uid}")
+
+# Without a saved MP payer email, fall back to the SwimCoach login email.
+uid_fallback, _ = mkuser("payer-fallback@test.com")
+captured.clear()
+mp.requests.request = fake_request
+try:
+    mp.create_preapproval(get_user(uid_fallback))
+finally:
+    mp.requests.request = orig_request
+fallback_body = captured.get("json", {})
+check(
+    "create: payer_email falls back to login email",
+    fallback_body.get("payer_email") == "payer-fallback@test.com",
+)
 
 # An HTTP webhook URL must never be sent to MercadoPago (unreachable/invalid).
 captured.clear()
@@ -285,6 +306,7 @@ mp.get_preapproval = lambda pid: {
     "external_reference": f"user_{uid}",
     "status": "authorized",
     "next_payment_date": next_payment.isoformat(),
+    "payer_email": "payer-mp@test.com",
 }
 try:
     ok = process({"type": "subscription_preapproval", "action": "updated", "data": {"id": "pre-auth"}})
@@ -297,6 +319,26 @@ check("webhook authorized: tier pro", user.subscription_tier == SubscriptionTier
 check("webhook authorized: status active", user.subscription_status == SubscriptionStatus.ACTIVE)
 check("webhook authorized: period end", user.current_period_end is not None and abs((user.current_period_end - next_payment).total_seconds()) < 2)
 check("webhook authorized: ids stored", user.mp_preapproval_id == "pre-auth" and user.mp_subscription_id == "pre-auth")
+check("webhook authorized: payer email stored", user.mp_payer_email == "payer-mp@test.com")
+
+# A masked MP email must not overwrite the saved payer email.
+uid_masked, _ = mkuser("masked@test.com", mp_payer_email="saved@test.com")
+orig_get_pre = mp.get_preapproval
+mp.get_preapproval = lambda pid: {
+    "id": pid,
+    "external_reference": f"user_{uid_masked}",
+    "status": "authorized",
+    "next_payment_date": next_payment.isoformat(),
+    "payer_email": "test_***@testuser.com",
+}
+try:
+    ok_masked = process({"type": "subscription_preapproval", "data": {"id": "pre-masked"}})
+finally:
+    mp.get_preapproval = orig_get_pre
+check(
+    "webhook authorized: masked payer email ignored",
+    ok_masked is True and get_user(uid_masked).mp_payer_email == "saved@test.com",
+)
 
 # ---------------------------------------------------------------------------
 # Webhook: subscription_preapproval pending (new subscription)
@@ -445,6 +487,7 @@ seen = {}
 def fake_checkout(user, notification_url=None):
     seen["user_id"] = user.id
     seen["notification_url"] = notification_url
+    seen["payer_email"] = user.mp_payer_email or user.email
     return {"init_point": "https://mp.test/checkout", "preapproval_id": "pre-checkout"}
 
 
@@ -457,7 +500,11 @@ subroutes.settings.frontend_url = "https://swimcoach.test"
 subroutes.settings.backend_url = ""
 subroutes.create_mp_checkout = fake_checkout
 try:
-    r = client.post("/api/subscription/checkout", headers=headers)
+    r = client.post(
+        "/api/subscription/checkout",
+        headers=headers,
+        json={"payer_email": "payer-mp@test.com"},
+    )
 finally:
     subroutes.create_mp_checkout = orig_create_checkout
 
@@ -470,6 +517,52 @@ check(
 )
 check("checkout route: preapproval persisted", user.mp_preapproval_id == "pre-checkout")
 check("checkout route: status pending", user.subscription_status == SubscriptionStatus.PENDING)
+check(
+    "checkout route: payer email passed",
+    seen.get("payer_email") == "payer-mp@test.com",
+)
+check(
+    "checkout route: payer email persisted",
+    user.mp_payer_email == "payer-mp@test.com",
+)
+me = client.get("/api/auth/me", headers=headers)
+check(
+    "checkout route: /me exposes payer email",
+    me.status_code == 200 and me.json().get("mp_payer_email") == "payer-mp@test.com",
+)
+
+# An explicit empty body clears the saved MP email -> login email fallback.
+seen.clear()
+subroutes.create_mp_checkout = fake_checkout
+try:
+    r_clear = client.post("/api/subscription/checkout", headers=headers, json={})
+finally:
+    subroutes.create_mp_checkout = orig_create_checkout
+check(
+    "checkout route: empty payer email clears saved",
+    r_clear.status_code == 200
+    and get_user(uid).mp_payer_email is None
+    and seen.get("payer_email") == "checkout@test.com",
+    r_clear.text[:120],
+)
+
+# An invalid payer email is rejected before calling MercadoPago.
+uid_invalid, headers_invalid = mkuser("checkout-invalid@test.com")
+seen.clear()
+subroutes.create_mp_checkout = fake_checkout
+try:
+    r_invalid = client.post(
+        "/api/subscription/checkout",
+        headers=headers_invalid,
+        json={"payer_email": "not-an-email"},
+    )
+finally:
+    subroutes.create_mp_checkout = orig_create_checkout
+check(
+    "checkout route: invalid payer email 422",
+    r_invalid.status_code == 422 and not seen,
+    r_invalid.text[:120],
+)
 
 # Local HTTP frontend -> do not register an unreachable webhook.
 uid_http, headers_http = mkuser("checkout-http@test.com")

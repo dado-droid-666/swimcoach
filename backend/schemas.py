@@ -67,6 +67,12 @@ class PasswordChange(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class CheckoutRequest(BaseModel):
+    """Optional payer email for MercadoPago (may differ from login email)."""
+
+    payer_email: Optional[EmailStr] = None
+
+
 class AdminResetRequest(BaseModel):
     email: EmailStr
 
@@ -116,6 +122,7 @@ class UserResponse(BaseModel):
     subscription_tier: SubscriptionTier
     subscription_status: Optional[SubscriptionStatus] = None
     current_period_end: Optional[datetime] = None
+    mp_payer_email: Optional[str] = None
 
     class Config:
         from_attributes = True

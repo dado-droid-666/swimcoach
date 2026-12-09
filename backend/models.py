@@ -44,6 +44,9 @@ class User(Base):
 
     subscription_tier = Column(Enum(SubscriptionTier), default=SubscriptionTier.FREE)
     mp_customer_id = Column(String(255), nullable=True)
+    # MercadoPago payer account email. MP requires `payer_email` and validates
+    # it against the account that pays; it may differ from the login email.
+    mp_payer_email = Column(String(255), nullable=True)
     mp_preapproval_id = Column(String(255), nullable=True)
     mp_subscription_id = Column(String(255), nullable=True)
     subscription_status = Column(Enum(SubscriptionStatus), default=SubscriptionStatus.PENDING)

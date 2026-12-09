@@ -29,7 +29,8 @@ Live prod uses `:5432` (session pooler); `:6543` (transaction) also works for
 migrations. Don't switch a working `DATABASE_URL` mid-week.
 Never paste the URI in chat. Prod head history: `e5f6a7b8c9d0` (27/09) →
 `f6a7b8c9d0e1` (07/10) → `g7b8c9d0e1f2` → `h8c9d0e1f2a3` (11/10) →
-`h9d0e1f2a3b4` (20/10, applied: reminder_last_sent).
+`h9d0e1f2a3b4` (20/10, applied: reminder_last_sent) →
+`i1a2b3c4d5e6` (09/12, users.mp_payer_email; apply before deploying that code).
 
 **Order matters.** Render autoDeploys `main`. Apply the migration *before*
 merging/pushing code that selects the new column; otherwise every
@@ -100,15 +101,13 @@ re-fetches the resource from the MP API before granting access. No
 3. Sandbox test (never with the production token): use MP **test users**, buy
    Pro from `/#/upgrade`, then verify in Supabase:
    `select subscription_tier, subscription_status, current_period_end,
-   mp_preapproval_id from users where email='…';`
+   mp_preapproval_id, mp_payer_email from users where email='…';`
    The payer must be a **buyer** test account, different from the collector
-   (the account that owns the app). The email registered in SwimCoach must
-   match the buyer's MercadoPago email; otherwise MP returns
-   `Payer and collector cannot be the same user` or `User bad request`.
-   **Production limitation:** MP requires `payer_email` and validates it
-   against the paying account. Before charging real users, add an MP payer
-   email field to the profile/upgrade flow (or require the same email in both
-   accounts); a SwimCoach email that differs from the MP account cannot pay.
+   (the account that owns the app). At checkout the upgrade page asks for the
+   **MercadoPago account email** (stored in `users.mp_payer_email`); if left
+   empty it falls back to the SwimCoach login email. MP validates that email
+   against the paying account, so entering the buyer's MP email avoids
+   `Payer and collector cannot be the same user` / `User bad request`.
 4. Cancel from `/#/upgrade` → `PUT /preapproval/{id}` with
    `{"status":"cancelled"}` (two Ls; `canceled` is rejected with 400). Pro
    remains until `current_period_end` and `get_current_user` downgrades lazily
@@ -130,8 +129,9 @@ For local testing use a public HTTPS tunnel and two different test accounts:
    `MP_WEBHOOK_SECRET=` (empty is OK locally; the webhook still re-fetches MP).
    Restart uvicorn after changing `.env`.
 3. In SwimCoach register the **buyer** test account's email (not the
-   collector/app owner). MP validates `payer_email` against the account that
-   pays and rejects payer == collector.
+   collector/app owner), or keep any login email and enter the buyer's
+   MercadoPago email in the upgrade form. MP validates `payer_email` against
+   the account that pays and rejects payer == collector.
 4. Open the **tunnel URL**, not localhost, so the session cookie and the
    return redirect use the same host. Buy Pro from `/#/upgrade`.
 5. MP returns to `https://<tunnel-host>/?preapproval_id=...`; `app.js` routes

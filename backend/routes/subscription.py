@@ -9,7 +9,12 @@ from backend.auth import get_current_user
 from backend.config import get_settings
 from backend.database import get_db
 from backend.models import SubscriptionStatus, SubscriptionTier, User
-from backend.schemas import CheckoutResponse, PortalResponse, TierCheckResponse
+from backend.schemas import (
+    CheckoutRequest,
+    CheckoutResponse,
+    PortalResponse,
+    TierCheckResponse,
+)
 from backend.services.mercadopago_service import (
     cancel_preapproval,
     create_checkout as create_mp_checkout,
@@ -26,6 +31,7 @@ router = APIRouter(prefix="/api/subscription", tags=["subscription"])
 @router.post("/checkout", response_model=CheckoutResponse)
 def create_checkout(
     request: Request,
+    data: Optional[CheckoutRequest] = None,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -35,6 +41,14 @@ def create_checkout(
         and user.subscription_status == SubscriptionStatus.ACTIVE
     ):
         raise HTTPException(status_code=400, detail="Already on Pro plan")
+
+    # The MP payer may use a different email than the SwimCoach login. Keep
+    # it on the user so retries reuse the right account. An explicit empty
+    # payer_email clears it and falls back to the login email.
+    if data is not None:
+        user.mp_payer_email = (
+            str(data.payer_email).strip() if data.payer_email else None
+        )
 
     base_url = (
         settings.backend_url or settings.frontend_url or str(request.base_url)

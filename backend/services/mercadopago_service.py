@@ -124,10 +124,18 @@ def create_preapproval(
         )
         return None
 
+    # MP requires `payer_email` and validates it against the account that
+    # pays. It may differ from the SwimCoach login email, so prefer the email
+    # the user saved for MercadoPago.
+    payer_email = (user.mp_payer_email or user.email or "").strip()
+    if not payer_email:
+        logger.error("MercadoPago payer_email is required (user %s)", user.id)
+        return None
+
     payload: Dict[str, Any] = {
         "reason": "SwimCoach Pro",
         "external_reference": f"user_{user.id}",
-        "payer_email": user.email,
+        "payer_email": payer_email,
         "back_url": back_url,
         "status": "pending",
         "auto_recurring": {
@@ -338,6 +346,12 @@ def _apply_preapproval(db: Session, preapproval: Dict[str, Any]) -> bool:
     if preapproval_id:
         user.mp_preapproval_id = preapproval_id
         user.mp_subscription_id = preapproval_id
+
+    # MP reports the payer account; persist it when present. Some resources
+    # return "" or a masked address, so only store a usable, unmasked email.
+    payer_email = str(preapproval.get("payer_email") or "").strip()
+    if "@" in payer_email and "*" not in payer_email:
+        user.mp_payer_email = payer_email
 
     next_payment = _parse_mp_datetime(preapproval.get("next_payment_date"))
     status = str(preapproval.get("status") or "").lower()

@@ -263,8 +263,9 @@ class ApiClient {
     }
 
     // Subscription
-    async createCheckout() {
-        return this.request('/subscription/checkout', { method: 'POST' });
+    async createCheckout(payerEmail) {
+        const body = payerEmail ? { payer_email: payerEmail } : {};
+        return this.request('/subscription/checkout', { method: 'POST', body });
     }
 
     async getBillingPortal() {

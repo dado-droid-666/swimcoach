@@ -481,6 +481,28 @@
 - **Pendiente inmediato:** Render (`MP_WEBHOOK_SECRET`, `BACKEND_URL`, registrar
   webhook) y resolver `payer_email` para producción.
 
+## 09/12 — payer_email de MercadoPago en el checkout
+
+- **Problema:** MP exige `payer_email` y lo valida contra la cuenta que paga;
+  obligar a que el correo de SwimCoach fuera el mismo bloqueaba a usuarios
+  reales.
+- **Backend:** nueva columna `users.mp_payer_email` (migración
+  `i1a2b3c4d5e6`). `POST /api/subscription/checkout` acepta
+  `{"payer_email":"…"}` opcional, lo guarda y lo usa en `POST /preapproval`;
+  si falta, usa el correo de login. El webhook guarda el `payer_email` que
+  reporte MP cuando venga informado.
+- **Frontend:** `/#/upgrade` muestra el campo "MercadoPago account email"
+  prellenado con el valor guardado (o el correo de login) y valida el formato.
+  `api.createCheckout(payerEmail)` envía el body.
+- **Tests:** `test_subscription.py` 88/88 (usa el email MP guardado, fallback,
+  persistencia, `/me` lo expone, email inválido 422, email enmascarado no
+  sobrescribe el guardado, campo vacío vuelve al correo de login).
+- **Orden de despliegue (crítico):** aplicar `alembic upgrade head` en Supabase
+  (head `i1a2b3c4d5e6`) **antes** de pushear/deployar este código; si no, toda
+  consulta a `users` falla por columna inexistente.
+- **Pendiente:** aplicar la migración en prod, deploy, y luego el webhook real
+  en Render.
+
 - **Pendiente:** MercadoPago (secret/`BACKEND_URL` + prueba sandbox),
   entrenamiento-app (`supabase db push` 004 + Netlify) y opcional limpiar
   baseline de `audit_ui`.

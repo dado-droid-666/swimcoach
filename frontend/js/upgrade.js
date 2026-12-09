@@ -46,6 +46,15 @@ async function renderUpgrade(app) {
 
     document.getElementById('app').innerHTML = html;
 
+    if (tier !== 'pro') {
+        const payerInput = document.getElementById('payer-email');
+        if (payerInput) {
+            payerInput.value = app.state.user?.mp_payer_email
+                || app.state.user?.email
+                || '';
+        }
+    }
+
     if (tier === 'pro') {
         const btn = document.getElementById('billing-portal-btn');
         try {
@@ -153,7 +162,13 @@ function renderUpgradeCards(app) {
                     <li>Priority email support</li>
                 </ul>
 
-                <button class="primary" style="width: 100%; margin-top: 1.5rem; padding: 1rem; font-size: 1.125rem;" onclick="startCheckout()">Upgrade to Pro - $100 MXN/month</button>
+                <div style="margin-top: 1.5rem; text-align: left;">
+                    <label for="payer-email" style="display: block; font-size: 0.875rem; font-weight: bold; margin-bottom: 0.25rem;">MercadoPago account email</label>
+                    <input type="email" id="payer-email" name="payer-email" autocomplete="email" placeholder="you@example.com" style="width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 0.375rem; box-sizing: border-box;" />
+                    <p style="margin: 0.375rem 0 0; font-size: 0.75rem; color: var(--muted-color);">Use the email of the MercadoPago account that will pay. If you leave it empty, we use your SwimCoach email.</p>
+                </div>
+
+                <button class="primary" style="width: 100%; margin-top: 1rem; padding: 1rem; font-size: 1.125rem;" onclick="startCheckout()">Upgrade to Pro - $100 MXN/month</button>
                 <p style="margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--muted-color);">Recurring monthly charge in MercadoPago until you cancel.</p>
             </article>
         </div>
@@ -205,10 +220,18 @@ function renderUpgradeCards(app) {
 }
 
 async function startCheckout() {
+    const input = document.getElementById('payer-email');
+    const payerEmail = input ? input.value.trim() : '';
+    if (payerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerEmail)) {
+        window.app.showError('Enter a valid MercadoPago email address');
+        if (input) input.focus();
+        return;
+    }
+
     const btn = document.querySelector('[onclick="startCheckout()"]');
     if (btn) { btn.disabled = true; btn.textContent = 'Redirecting…'; }
     try {
-        const data = await api.createCheckout();
+        const data = await api.createCheckout(payerEmail);
         if (!data || !data.init_point) throw new Error('MercadoPago did not return a checkout URL');
         // Redirect to MercadoPago (or the dev mock URL).
         window.location.href = data.init_point;
