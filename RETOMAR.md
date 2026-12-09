@@ -497,11 +497,11 @@
 - **Tests:** `test_subscription.py` 88/88 (usa el email MP guardado, fallback,
   persistencia, `/me` lo expone, email inválido 422, email enmascarado no
   sobrescribe el guardado, campo vacío vuelve al correo de login).
-- **Orden de despliegue (crítico):** aplicar `alembic upgrade head` en Supabase
-  (head `i1a2b3c4d5e6`) **antes** de pushear/deployar este código; si no, toda
-  consulta a `users` falla por columna inexistente.
-- **Pendiente:** aplicar la migración en prod, deploy, y luego el webhook real
-  en Render.
+- **Orden de despliegue:** migración aplicada en Supabase el 09/12
+  (`alembic current` → `i1a2b3c4d5e6`), luego push `0373fde` y deploy en Render
+  (`sw.js v1.7.0`, health 200).
+- **Pendiente:** Render (`MP_WEBHOOK_SECRET`, `BACKEND_URL`, registrar webhook)
+  y validar la entrega real.
 
 - **Pendiente:** MercadoPago (secret/`BACKEND_URL` + prueba sandbox),
   entrenamiento-app (`supabase db push` 004 + Netlify) y opcional limpiar
