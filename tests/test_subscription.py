@@ -143,6 +143,14 @@ check(
     ),
 )
 
+# Env vars pasted from a browser can carry whitespace or quotes.
+mp.settings.mp_webhook_secret = f'  "{SECRET}"  '
+check(
+    "signature: surrounding whitespace/quotes ignored",
+    mp.verify_webhook_signature(good, "req-1", "pre-1"),
+)
+mp.settings.mp_webhook_secret = SECRET
+
 mp.settings.mp_webhook_secret = ""
 check(
     "signature: no secret accepts (resource is re-fetched)",

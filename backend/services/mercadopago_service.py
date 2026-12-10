@@ -246,6 +246,11 @@ def get_billing_portal_url(user: User) -> Optional[str]:
 # Webhook signature
 # ---------------------------------------------------------------------------
 
+def _secret_fingerprint(secret: str) -> str:
+    """Non-reversible key id for logs (never log the secret itself)."""
+    return hashlib.sha256(secret.encode("utf-8")).hexdigest()[:12]
+
+
 def verify_webhook_signature(
     signature: Optional[str], request_id: Optional[str], data_id: Optional[Any]
 ) -> bool:
@@ -256,7 +261,12 @@ def verify_webhook_signature(
     With no configured secret we accept the call, but `process_webhook` still
     re-fetches the resource from MercadoPago before changing any subscription.
     """
-    secret = settings.mp_webhook_secret or ""
+    raw_secret = settings.mp_webhook_secret or ""
+    # Env vars pasted from a browser can carry a trailing newline or quotes.
+    secret = raw_secret.strip()
+    while len(secret) >= 2 and secret[0] == secret[-1] and secret[0] in "\"'":
+        secret = secret[1:-1].strip()
+
     if not secret:
         if settings.environment == "production":
             logger.warning(
@@ -265,7 +275,22 @@ def verify_webhook_signature(
             )
         return True
 
+    secret_fp = _secret_fingerprint(secret)
+    raw_fp = _secret_fingerprint(raw_secret)
+
     if not signature or data_id is None or str(data_id) == "":
+        logger.warning(
+            "MP webhook signature rejected: missing x-signature or data.id "
+            "(signature=%s, request_id=%s, data_id=%r, secret_len=%d, "
+            "raw_len=%d, secret_fp=%s, raw_fp=%s)",
+            bool(signature),
+            bool(request_id),
+            data_id,
+            len(secret),
+            len(raw_secret),
+            secret_fp,
+            raw_fp,
+        )
         return False
 
     ts: Optional[str] = None
@@ -280,6 +305,17 @@ def verify_webhook_signature(
             candidates.append(value)
 
     if not ts or not candidates:
+        logger.warning(
+            "MP webhook signature rejected: malformed x-signature "
+            "(ts=%s, candidates=%d, request_id=%s, data_id=%r, "
+            "secret_len=%d, secret_fp=%s)",
+            bool(ts),
+            len(candidates),
+            bool(request_id),
+            data_id,
+            len(secret),
+            secret_fp,
+        )
         return False
 
     manifest_parts = [f"id:{str(data_id).lower()}"]
@@ -291,7 +327,24 @@ def verify_webhook_signature(
     expected = hmac.new(
         secret.encode("utf-8"), manifest.encode("utf-8"), hashlib.sha256
     ).hexdigest()
-    return any(hmac.compare_digest(expected, candidate) for candidate in candidates)
+    matched = any(
+        hmac.compare_digest(expected, candidate) for candidate in candidates
+    )
+    if not matched:
+        logger.warning(
+            "MP webhook signature mismatch: manifest=%r, secret_len=%d, "
+            "raw_len=%d, secret_fp=%s, raw_fp=%s, request_id=%s, "
+            "data_id=%r, candidates=%d",
+            manifest,
+            len(secret),
+            len(raw_secret),
+            secret_fp,
+            raw_fp,
+            bool(request_id),
+            data_id,
+            len(candidates),
+        )
+    return matched
 
 
 # ---------------------------------------------------------------------------

@@ -98,6 +98,11 @@ re-fetches the resource from the MP API before granting access. No
    `BACKEND_URL=https://swimcoach-ss5j.onrender.com`; it defaults to
    `FRONTEND_URL` when empty. `MP_BACK_URL` is optional: it defaults to
    `FRONTEND_URL`, must be HTTPS and cannot contain `#`. Redeploy.
+   The backend trims whitespace and surrounding quotes from
+   `MP_WEBHOOK_SECRET`. On a signature failure, Render logs a non-reversible
+   `secret_fp` (first 12 hex of SHA-256) plus `secret_len`; compare it with the
+   key revealed in the MP panel to confirm both sides have the same value
+   without exposing the secret.
 3. Sandbox test (never with the production token): use MP **test users**, buy
    Pro from `/#/upgrade`, then verify in Supabase:
    `select subscription_tier, subscription_status, current_period_end,
