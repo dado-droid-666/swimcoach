@@ -9,13 +9,13 @@ param(
 $ErrorActionPreference = "Stop"
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
-$secret = (Get-Clipboard -Raw).Trim()
+$secure = Read-Host -Prompt "Pega la clave secreta (no se mostrara)" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+try { $secret = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr).Trim() }
+finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
 if (-not $secret) {
-    Write-Host "El portapapeles esta vacio. Copia la clave secreta en MercadoPago y vuelve a ejecutar."
+    Write-Host "No se recibio ninguna clave. Vuelve a ejecutar y pegala."
     exit 1
-}
-if (-not $secret.StartsWith("whsec_")) {
-    Write-Host "Aviso: la clave no empieza con whsec_. Revisa que copiaste el campo 'Clave secreta'."
 }
 
 $sha = [System.Security.Cryptography.SHA256]::Create()

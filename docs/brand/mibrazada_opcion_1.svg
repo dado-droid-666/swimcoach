@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640">
+  <rect width="512" height="640" fill="#F4F6F8"/>
+  <rect x="32" y="32" width="448" height="448" rx="96" fill="#FFFFFF" stroke="#0F2233" stroke-width="12"/>
+  <polyline points="170,196 216,256 170,316" fill="none" stroke="#0F2233" stroke-width="34"/>
+  <polyline points="236,196 282,256 236,316" fill="none" stroke="#0F2233" stroke-width="34"/>
+  <polyline points="302,196 348,256 302,316" fill="none" stroke="#FF6B4A" stroke-width="34"/>
+  <path d="M140 364 Q170 344 200 364 T260 364 T320 364 T372 364" fill="none" stroke="#0A7EA4" stroke-width="12" stroke-linecap="round"/>
+  <text x="256" y="590" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="64" fill="#0F2233">MiBrazada</text>
+</svg>
