@@ -197,7 +197,7 @@ function renderSwimTab(swim) {
                 <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <div>
                         <h2 style="margin: 0;">🏊 Swim Session</h2>
-                        <p style="margin: 0; color: var(--muted-color);">${swim.focus} • RPE ${swim.rpe_target}/10</p>
+                        <p style="margin: 0; color: var(--muted-color);">${swim.focus} • ${effortText(swim.rpe_target)}</p>
                     </div>
                     <div style="text-align: right;">
                         <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">${swim.total_meters.toLocaleString()}m</div>
@@ -207,12 +207,11 @@ function renderSwimTab(swim) {
                 
                 <section style="margin-bottom: 1.5rem;">
                     <h3 style="margin: 0 0 0.5rem; color: var(--primary);">🏁 Warmup (${swim.warmup?.meters || 0}m)</h3>
-                    <p style="margin: 0; color: var(--muted-color);">${swim.warmup?.description || '—'}</p>
                     ${swim.warmup?.drills?.length ? `
                         <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: var(--muted-color);">
-                            ${swim.warmup.drills.map(d => `<li>${d}</li>`).join('')}
+                            ${swim.warmup.drills.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
                         </ul>
-                    ` : ''}
+                    ` : `<p style="margin: 0; color: var(--muted-color);">${escapeHtml(swim.warmup?.description || '—')}</p>`}
                 </section>
                 
                 <section style="margin-bottom: 1.5rem;">
@@ -245,7 +244,7 @@ function renderSwimTab(swim) {
                                 ${set.css_zone ? `<div><span class="tipo-badge tipo-alberca">${set.css_zone}</span></div>` : ''}
                                 ${set.stroke_rate_spm ? `<div>⏱️ Rate: <strong>${set.stroke_rate_spm} SPM</strong> (metronome)</div>` : (set.target_spm ? `<div>Tempo guide: ${set.target_spm} SPM</div>` : '')}
                             </div>
-                            ${set.notes ? `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">${set.notes}</p>` : ''}
+                            ${set.notes ? `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">${escapeHtml(set.notes)}</p>` : ''}
                         </article>
                     `;
                     }).join('') || '<p style="color: var(--muted-color);">No main sets defined</p>'}
@@ -253,7 +252,11 @@ function renderSwimTab(swim) {
                 
                 <section>
                     <h3 style="margin: 0 0 0.5rem; color: var(--primary);">🧘 Cooldown (${swim.cooldown?.meters || 0}m)</h3>
-                    <p style="margin: 0; color: var(--muted-color);">${swim.cooldown?.description || '—'}</p>
+                    ${swim.cooldown?.lines?.length ? `
+                        <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: var(--muted-color);">
+                            ${swim.cooldown.lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
+                        </ul>
+                    ` : `<p style="margin: 0; color: var(--muted-color);">${escapeHtml(swim.cooldown?.description || '—')}</p>`}
                 </section>
                 
                 <div style="margin-top: 2rem; display: flex; gap: 1rem;">
@@ -283,7 +286,7 @@ function renderStrengthTab(strength) {
                 ${strength.exercises?.map((ex, i) => `
                     <article class="card" style="margin-bottom: 0.75rem; padding: 1rem;">
                         <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <h4 style="margin: 0;">${ex.name}</h4>
+                            <h4 style="margin: 0;">${escapeHtml(ex.name)}</h4>
                             <span style="background: var(--warning-background); color: var(--warning-color); padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem;">RPE ${ex.rpe}</span>
                         </header>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; font-size: 0.875rem; color: var(--muted-color);">
@@ -309,6 +312,12 @@ function formatPace(seconds) {
     const min = Math.floor(seconds / 60);
     const sec = seconds % 60;
     return `${min}:${String(sec).padStart(2, '0')}/100m`;
+}
+
+function effortText(rpe) {
+    const n = Number(rpe) || 0;
+    const label = n <= 4 ? 'Very easy' : n === 5 ? 'Easy' : n === 6 ? 'Moderate' : n === 7 ? 'Hard' : n === 8 ? 'Very hard' : 'Maximum';
+    return `${label} effort · ${n} of 10`;
 }
 
 // ---------- Guided player (fused from entrenamiento-app) ----------

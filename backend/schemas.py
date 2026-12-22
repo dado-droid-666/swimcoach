@@ -265,6 +265,7 @@ class WarmupSchema(BaseModel):
 class CooldownSchema(BaseModel):
     meters: int
     description: str
+    lines: List[str] = []
 
 
 class TrainingSessionResponse(BaseModel):

@@ -34,22 +34,64 @@ def load_drills() -> Dict[str, List[Dict[str, Any]]]:
 
 
 def pick_drills(drills: Dict[str, List[Dict[str, Any]]], phase_name: str,
-               session_number: int) -> Dict[str, List[str]]:
-    """Deterministically pick one drill per block, rotating by session.
+               session_number: int) -> Dict[str, List[Dict[str, Any]]]:
+    """Deterministically pick one metered drill per block, rotating by session.
 
-    Returns {breath_control, kick, technique} drill names suitable for the
-    phase. Rotation (not random) keeps plans reproducible per session slot.
+    Returns {breath_control, kick, technique} drill dicts suitable for the
+    phase. Time-only drills (no distance) are skipped so every warmup line
+    can carry meters. Rotation (not random) keeps plans reproducible.
     """
     picked = {}
     for i, block in enumerate(("breath_control", "kick", "technique")):
-        cands = [d for d in drills.get(block, [])
-                 if phase_name in d.get("phases", [])] or drills.get(block, [])
+        metered = [d for d in drills.get(block, []) if int(d.get("dist") or 0) > 0]
+        cands = [d for d in metered if phase_name in d.get("phases", [])] or metered
         if not cands:
             picked[block] = []
             continue
         rot = (session_number + i) % len(cands)
-        picked[block] = [cands[rot]["name"]]
+        picked[block] = [cands[rot]]
     return picked
+
+
+def build_warmup(drills: List[Dict[str, Any]], target: int) -> Dict[str, Any]:
+    """Warmup whose lines add up to exactly `target` meters.
+
+    Each drill is reps x distance (reps capped at the library sets); whatever
+    is left over is an explicit easy swim line.
+    """
+    lines: List[str] = []
+    names: List[str] = []
+    remaining = target
+    for i, drill in enumerate(drills):
+        dist = int(drill["dist"])
+        share = remaining / (len(drills) - i)
+        reps = min(int(drill.get("sets", 1)), int(share // dist))
+        if reps < 1:
+            continue
+        meters = reps * dist
+        remaining -= meters
+        lines.append(f"{reps}x{dist} {drill['name']} = {meters}m")
+        names.append(drill["name"])
+    if remaining > 0:
+        lines.append(f"{remaining}m easy swim")
+    return {
+        "meters": target,
+        "description": " + ".join(names) or "Easy swim",
+        "drills": lines,
+    }
+
+
+def build_cooldown(target: int) -> Dict[str, Any]:
+    """Cooldown lines that add up to exactly `target` meters."""
+    choice = 100 if target >= 200 else 0
+    lines = [f"{target - choice}m very easy"]
+    if choice:
+        lines.append(f"{choice}m choice drill")
+    return {
+        "meters": target,
+        "description": " + ".join(lines),
+        "lines": lines,
+    }
 
 
 def estimate_pace(level: Level, ftp_pace: Optional[int], zone: str) -> int:
@@ -353,12 +395,8 @@ def generate_swim_session(
     warmup_drills = (drill_blocks.get("breath_control", [])
                      + drill_blocks.get("kick", [])
                      + drill_blocks.get("technique", []))
-    if not warmup_drills:
-        warmup_drills = template.get("warmup_drills", ["400 swim", "200 drill", "200 kick"])
-    warmup_desc = " + ".join(warmup_drills[:3])
-    
-    # Build cooldown
-    cooldown_desc = template.get("cooldown", "200 easy + 200 choice")
+    warmup = build_warmup(warmup_drills, warmup_meters)
+    cooldown = build_cooldown(cooldown_meters)
     
     # Determine focus
     focus_map = {
@@ -389,23 +427,16 @@ def generate_swim_session(
         "estimated_duration_min": min(session_duration_min, max(45, actual_total // 35)),
         "focus": focus,
         "rpe_target": rpe_target,
-        "warmup": {
-            "meters": warmup_meters,
-            "description": warmup_desc,
-            "drills": warmup_drills[:3]
-        },
+        "warmup": warmup,
         "main_set": scaled_main,
-        "cooldown": {
-            "meters": cooldown_meters,
-            "description": cooldown_desc
-        },
+        "cooldown": cooldown,
         "blocks": [
-            {"title": "Warmup", "desc": warmup_desc},
-            {"title": "Breath control", "desc": ", ".join(drill_blocks.get("breath_control", [])) or "—"},
-            {"title": "Kick", "desc": ", ".join(drill_blocks.get("kick", [])) or "—"},
-            {"title": "Technique", "desc": ", ".join(drill_blocks.get("technique", [])) or "—"},
+            {"title": "Warmup", "desc": warmup["description"]},
+            {"title": "Breath control", "desc": ", ".join(d["name"] for d in drill_blocks.get("breath_control", [])) or "—"},
+            {"title": "Kick", "desc": ", ".join(d["name"] for d in drill_blocks.get("kick", [])) or "—"},
+            {"title": "Technique", "desc": ", ".join(d["name"] for d in drill_blocks.get("technique", [])) or "—"},
             {"title": "Main set", "desc": f"{len(scaled_main)} sets"},
-            {"title": "Cooldown", "desc": cooldown_desc},
+            {"title": "Cooldown", "desc": cooldown["description"]},
         ],
         "generated_by": "macrocycle_v1+salo" if use_salo else "macrocycle_v1",
         "parameters_snapshot": {
