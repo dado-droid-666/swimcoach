@@ -511,13 +511,15 @@
 - [ ] Cancelar la suscripción de prueba desde `/#/upgrade` después de validar.
 
 **Dominio y marca**
-- [ ] Comprar `brazadacoach.com` (verificar disponibilidad y marca en IMPI).
+- [ ] Marca elegida: **MiBrazada**. Comprar `mibrazada.com` (verificar
+      disponibilidad y marca en IMPI antes de pagar).
 - [ ] Configurar el dominio en Render (Settings → Custom Domains).
 - [ ] Cambiar `FRONTEND_URL`, `BACKEND_URL`, `MP_BACK_URL` al nuevo dominio.
 - [ ] Cambiar la URL del webhook en MP (Modo productivo) al nuevo dominio.
 - [ ] Repetir la prueba del webhook y el login después del cambio.
-- [ ] Logo: generar imagen (`muse-image-2.0` o `seedream-5.5`) tras reconectar la
-      cuenta OpenCode Go con `/connect`. Guardar en `docs/brand/`.
+- [ ] Logo: versión con detalle de agua (ola bajo los chevrons) y nombre
+      MiBrazada. Generar con `muse-image-2.0` o `seedream-5.5` tras reconectar
+      OpenCode Go con `/connect`, o hacerlo como SVG. Guardar en `docs/brand/`.
 
 **AdSense**
 - [ ] Revisar el mensaje de estado en AdSense (sitios → revisión).
