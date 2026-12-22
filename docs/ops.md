@@ -98,6 +98,10 @@ re-fetches the resource from the MP API before granting access. No
    `BACKEND_URL=https://swimcoach-ss5j.onrender.com`; it defaults to
    `FRONTEND_URL` when empty. `MP_BACK_URL` is optional: it defaults to
    `FRONTEND_URL`, must be HTTPS and cannot contain `#`. Redeploy.
+   Validated 10/12: the production key (Modo productivo → Clave secreta)
+   matches Render (`tools/check_webhook_secret.ps1` → HTTP 200). The panel
+   **Simular notificación** sends `live_mode: false` and returns 401 even with
+   the right key; it is not a reliable check. Use a real payment instead.
    The backend trims whitespace and surrounding quotes from
    `MP_WEBHOOK_SECRET`. On a signature failure, Render logs a non-reversible
    `secret_fp` (first 12 hex of SHA-256) plus `secret_len`; compare it with the

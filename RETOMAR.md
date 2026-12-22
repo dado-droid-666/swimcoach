@@ -503,6 +503,16 @@
 - **Pendiente:** Render (`MP_WEBHOOK_SECRET`, `BACKEND_URL`, registrar webhook)
   y validar la entrega real.
 
+## 10/12 — Webhook de producción: firma validada
+
+- `MP_WEBHOOK_SECRET` en Render coincide con la clave de **Modo productivo**
+  (script `tools/check_webhook_secret.ps1` → HTTP 200, misma huella).
+- La simulación del panel de MercadoPago devuelve 401 con `live_mode: false`;
+  no sirve como prueba. Falta validar con un pago real.
+- **Pendiente:** pago real de 100 MXN con cuenta personal (distinta a la dueña
+  de la app), verificar que el usuario quede PRO/ACTIVE y cancelar después.
+- **Pendiente:** decidir si `tools/check_webhook_secret.ps1` se sube o se borra.
+
 - **Pendiente:** MercadoPago (secret/`BACKEND_URL` + prueba sandbox),
   entrenamiento-app (`supabase db push` 004 + Netlify) y opcional limpiar
   baseline de `audit_ui`.
