@@ -98,6 +98,7 @@ re-fetches the resource from the MP API before granting access. No
    `BACKEND_URL=https://swimcoach-ss5j.onrender.com`; it defaults to
    `FRONTEND_URL` when empty. `MP_BACK_URL` is optional: it defaults to
    `FRONTEND_URL`, must be HTTPS and cannot contain `#`. Redeploy.
+   Pending list: see `RETOMAR.md` → "Pendientes (actualizado 10/12)".
    Validated 10/12: the production key (Modo productivo → Clave secreta)
    matches Render (`tools/check_webhook_secret.ps1` → HTTP 200). The panel
    **Simular notificación** sends `live_mode: false` and returns 401 even with

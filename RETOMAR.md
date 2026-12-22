@@ -503,6 +503,36 @@
 - **Pendiente:** Render (`MP_WEBHOOK_SECRET`, `BACKEND_URL`, registrar webhook)
   y validar la entrega real.
 
+## Pendientes (actualizado 10/12)
+
+**Bloqueantes para compartir el enlace**
+- [ ] Pago real de 100 MXN con cuenta personal (no la de Daniel). Confirmar en la
+      app "Welcome to Pro", en el panel de MP (entrega 200) y en el log de Render.
+- [ ] Cancelar la suscripción de prueba desde `/#/upgrade` después de validar.
+
+**Dominio y marca**
+- [ ] Comprar `brazadacoach.com` (verificar disponibilidad y marca en IMPI).
+- [ ] Configurar el dominio en Render (Settings → Custom Domains).
+- [ ] Cambiar `FRONTEND_URL`, `BACKEND_URL`, `MP_BACK_URL` al nuevo dominio.
+- [ ] Cambiar la URL del webhook en MP (Modo productivo) al nuevo dominio.
+- [ ] Repetir la prueba del webhook y el login después del cambio.
+- [ ] Logo: generar imagen (`muse-image-2.0` o `seedream-5.5`) tras reconectar la
+      cuenta OpenCode Go con `/connect`. Guardar en `docs/brand/`.
+
+**AdSense**
+- [ ] Revisar el mensaje de estado en AdSense (sitios → revisión).
+- [ ] Causa probable: Render Free se duerme y el rastreador recibe timeout.
+      Opciones: monitor gratuito (UptimeRobot) sobre `/api/health` cada 5 min,
+      o plan Starter ($7/mes).
+- [ ] Agregar el nuevo dominio en AdSense cuando esté activo.
+
+**Limpieza**
+- [ ] Decidir si `tools/check_webhook_secret.ps1` se sube o se borra.
+
+**Otros proyectos (de RETOMAR previo, no revisados hoy)**
+- [ ] entrenamiento-app: `supabase db push` migración 004 + deploy en Netlify.
+- [ ] Opcional: limpiar baseline de `audit_ui`.
+
 ## 10/12 — Webhook de producción: firma validada
 
 - `MP_WEBHOOK_SECRET` en Render coincide con la clave de **Modo productivo**
