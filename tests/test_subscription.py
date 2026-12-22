@@ -24,7 +24,7 @@ TEST_DB = os.path.join(
 if os.path.exists(TEST_DB):
     os.remove(TEST_DB)
 
-from backend.auth import create_access_token, get_password_hash  # noqa: E402
+from backend.auth import create_access_token, get_password_hash, password_version  # noqa: E402
 from backend.database import Base, get_db  # noqa: E402
 from backend.main import app  # noqa: E402
 from backend.models import SubscriptionStatus, SubscriptionTier, User  # noqa: E402
@@ -82,8 +82,9 @@ def mkuser(
     db.commit()
     db.refresh(user)
     uid = user.id
+    pv = password_version(user)
     db.close()
-    token = create_access_token({"sub": str(uid)})
+    token = create_access_token({"sub": str(uid), "pv": pv})
     return uid, {"Cookie": f"access_token={token}"}
 
 

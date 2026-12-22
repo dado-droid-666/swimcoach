@@ -7,9 +7,10 @@ from ..database import get_db
 from ..models import User, SubscriptionTier
 from ..schemas import UserRegister, UserLogin, Token, UserResponse, PasswordChange, AdminResetRequest, AdminResetResponse
 from ..auth import (
-    verify_password, get_password_hash, create_access_token,
+    verify_password, get_password_hash, create_access_token, password_version,
     set_auth_cookie, clear_auth_cookie, get_current_user, require_admin
 )
+from ..services.rate_limit import login_limiter
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 settings = get_settings()
@@ -36,7 +37,7 @@ def register(user_data: UserRegister, response: Response, db: Session = Depends(
         db.rollback()
         raise HTTPException(status_code=400, detail="Registration failed")
 
-    token = create_access_token({"sub": user.id, "email": user.email})
+    token = create_access_token({"sub": user.id, "email": user.email, "pv": password_version(user)})
     set_auth_cookie(response, token)
 
     return Token(access_token=token, user=UserResponse.model_validate(user))
@@ -44,14 +45,20 @@ def register(user_data: UserRegister, response: Response, db: Session = Depends(
 
 @router.post("/login", response_model=Token)
 def login(credentials: UserLogin, response: Response, db: Session = Depends(get_db)):
+    key = credentials.email.strip().lower()
+    if login_limiter.is_blocked(key):
+        raise HTTPException(status_code=429, detail="Too many failed attempts. Try again in 15 minutes.")
+
     user = db.query(User).filter(User.email == credentials.email).first()
     if not user or not verify_password(credentials.password, user.hashed_password):
+        login_limiter.record_failure(key)
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account deactivated")
 
-    token = create_access_token({"sub": user.id, "email": user.email})
+    login_limiter.reset(key)
+    token = create_access_token({"sub": user.id, "email": user.email, "pv": password_version(user)})
     set_auth_cookie(response, token)
 
     return Token(access_token=token, user=UserResponse.model_validate(user))
@@ -71,14 +78,18 @@ def me(user: User = Depends(get_current_user)):
 @router.post("/change-password")
 def change_password(
     data: PasswordChange,
+    response: Response,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Logged-in user changes their own password (knows the current one)."""
+    """Logged-in user changes their own password (knows the current one).
+    Other sessions are invalidated; this one gets a fresh cookie."""
     if not verify_password(data.current_password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Current password is incorrect")
     user.hashed_password = get_password_hash(data.new_password)
     db.commit()
+    token = create_access_token({"sub": user.id, "email": user.email, "pv": password_version(user)})
+    set_auth_cookie(response, token)
     return {"message": "Password updated"}
 
 
@@ -113,8 +124,11 @@ def delete_account(
     from ..models import (
         AthleteProfile, CompetitionGoal, MacrocyclePlan,
         TrainingSession, StrengthSession, DailyFeedback, ExerciseLog,
+        SwimTest, PushSubscription,
     )
     uid = user.id
+    db.query(PushSubscription).filter(PushSubscription.user_id == uid).delete(synchronize_session=False)
+    db.query(SwimTest).filter(SwimTest.user_id == uid).delete(synchronize_session=False)
     db.query(ExerciseLog).filter(ExerciseLog.user_id == uid).delete(synchronize_session=False)
     db.query(DailyFeedback).filter(DailyFeedback.user_id == uid).delete(synchronize_session=False)
     db.query(TrainingSession).filter(TrainingSession.user_id == uid).delete(synchronize_session=False)

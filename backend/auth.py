@@ -1,4 +1,5 @@
-from datetime import datetime, timedelta
+import hashlib
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from jose import jwt, JWTError
 from passlib.context import CryptContext
@@ -25,12 +26,18 @@ def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
 
+def password_version(user: User) -> str:
+    """Fingerprint of the current password hash. Changing the password changes
+    it, which invalidates every token issued before the change."""
+    return hashlib.sha256(user.hashed_password.encode("utf-8")).hexdigest()[:16]
+
+
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
     # Ensure 'sub' is a string for JWT compliance
     if "sub" in to_encode:
         to_encode["sub"] = str(to_encode["sub"])
-    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=settings.access_token_expire_minutes))
+    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=settings.access_token_expire_minutes))
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
@@ -95,6 +102,10 @@ async def get_current_user(
         clear_auth_cookie(response)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
 
+    if payload.get("pv") != password_version(user):
+        clear_auth_cookie(response)
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session expired")
+
     _downgrade_if_expired(user, db)
     return user
 
@@ -112,7 +123,10 @@ async def get_current_user_optional(
     user_id = payload.get("sub")
     if not user_id:
         return None
-    return db.query(User).filter(User.id == user_id, User.is_active == True).first()
+    user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
+    if not user or payload.get("pv") != password_version(user):
+        return None
+    return user
 
 
 def require_pro(user: User = Depends(get_current_user)) -> User:

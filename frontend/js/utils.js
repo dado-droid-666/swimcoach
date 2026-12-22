@@ -1,4 +1,12 @@
 // Shared helpers
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+}
+
+window.escapeHtml = escapeHtml;
+
 async function exportSwimData(app) {
     try {
         const response = await api.getFeedbackHistory(1, 1000);
