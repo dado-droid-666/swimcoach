@@ -69,8 +69,18 @@ def api_root():
     return {"message": "SwimCoach API", "docs": "/docs"}
 
 
+# Public legal pages must also work as direct URLs for reviewers and crawlers.
+# The SPA router uses window.location.pathname when these URLs have no hash.
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+
+@app.get("/privacy", include_in_schema=False)
+@app.get("/terms", include_in_schema=False)
+def public_legal_page():
+    return FileResponse(FRONTEND_DIR / "index.html")
+
+
 # Serve the PWA frontend from the same origin so relative /api calls work.
 # Mounted LAST so /api/* and /docs routes take precedence.
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND_DIR.is_dir():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

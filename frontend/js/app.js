@@ -208,7 +208,10 @@ class App {
             return;
         }
 
-        const hash = window.location.hash.slice(1) || '/';
+        const publicPath = ['/privacy', '/terms'].includes(window.location.pathname)
+            ? window.location.pathname
+            : '/';
+        const hash = window.location.hash.slice(1) || publicPath;
         const [path, queryString] = hash.split('?');
         const query = new URLSearchParams(queryString);
         
