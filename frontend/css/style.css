@@ -1,4 +1,4 @@
-/* SwimCoach Custom Styles */
+/* MiBrazada Custom Styles */
 
 /* CSS Variables — Dark Ocean theme (fused with entrenamiento-app) */
 :root {
@@ -94,6 +94,18 @@ body {
 #navbar strong a {
     color: var(--primary);
     font-size: 1.25rem;
+}
+
+#navbar .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+#navbar .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
 }
 
 /* Main Content */

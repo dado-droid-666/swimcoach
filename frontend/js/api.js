@@ -1,4 +1,4 @@
-// SwimCoach API Client
+// MiBrazada API Client
 const API_BASE = '/api';
 
 class ApiClient {

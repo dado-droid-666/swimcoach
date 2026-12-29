@@ -88,7 +88,7 @@ async function renderSettings(app) {
             <section class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
                 <h2 style="margin: 0 0 1rem;">About</h2>
                 <div style="color: var(--muted-color); font-size: 0.875rem;">
-                    <p><strong>SwimCoach</strong> v1.0.0</p>
+                    <p><strong>MiBrazada</strong> v1.0.0</p>
                     <p>Competition-focused periodization for swimmers</p>
                     <p style="margin-top: 1rem;">
                         Built with FastAPI, Vanilla JS, and Pico.css<br>

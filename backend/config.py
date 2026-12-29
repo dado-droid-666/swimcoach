@@ -3,7 +3,7 @@ from functools import lru_cache
 
 
 class Settings(BaseSettings):
-    app_name: str = "SwimCoach"
+    app_name: str = "MiBrazada"
     environment: str = "development"
     frontend_url: str = "http://localhost:3000"
 

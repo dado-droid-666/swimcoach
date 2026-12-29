@@ -1,6 +1,6 @@
-// SwimCoach Service Worker
+// MiBrazada Service Worker
 // Version: increment when updating static assets
-const CACHE_VERSION = 'v1.7.3';
+const CACHE_VERSION = 'v1.8.0';
 const STATIC_CACHE = `swimcoach-static-${CACHE_VERSION}`;
 const API_CACHE = `swimcoach-api-${CACHE_VERSION}`;
 const OFFLINE_CACHE = `swimcoach-offline-${CACHE_VERSION}`;
@@ -163,7 +163,7 @@ async function cacheFirstStatic(request) {
 
 // Web Push (Phase 1: manual test sends; scheduler lands in Phase 2)
 self.addEventListener('push', (event) => {
-    let data = { title: 'SwimCoach', body: 'Time to train! 🏊', url: '/#/session/today' };
+    let data = { title: 'MiBrazada', body: 'Time to train! 🏊', url: '/#/session/today' };
     let hadData = false;
     try {
         if (event.data) { data = Object.assign(data, event.data.json()); hadData = true; }

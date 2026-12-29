@@ -125,7 +125,7 @@ def create_preapproval(
         return None
 
     # MP requires `payer_email` and validates it against the account that
-    # pays. It may differ from the SwimCoach login email, so prefer the email
+    # pays. It may differ from the MiBrazada login email, so prefer the email
     # the user saved for MercadoPago.
     payer_email = (user.mp_payer_email or user.email or "").strip()
     if not payer_email:
@@ -133,7 +133,7 @@ def create_preapproval(
         return None
 
     payload: Dict[str, Any] = {
-        "reason": "SwimCoach Pro",
+        "reason": "MiBrazada Pro",
         "external_reference": f"user_{user.id}",
         "payer_email": payer_email,
         "back_url": back_url,

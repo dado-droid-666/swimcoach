@@ -1,4 +1,4 @@
-// SwimCoach Main App
+// MiBrazada Main App
 class App {
     constructor() {
         this.state = {
@@ -164,7 +164,7 @@ class App {
         banner.className = 'container';
         banner.style.cssText = 'margin-top: 1rem; padding: 1rem; background: var(--primary); color: #06333b; border-radius: 14px; display: flex; justify-content: space-between; align-items: center;';
         banner.innerHTML = `
-            <span>Install SwimCoach for offline access and notifications</span>
+            <span>Install MiBrazada for offline access and notifications</span>
             <div>
                 <button class="secondary" id="install-btn">Install</button>
                 <button class="secondary" id="dismiss-install" style="margin-left: 0.5rem;">Dismiss</button>

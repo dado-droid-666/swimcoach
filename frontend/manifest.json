@@ -1,6 +1,6 @@
 {
-    "name": "SwimCoach",
-    "short_name": "SwimCoach",
+    "name": "MiBrazada",
+    "short_name": "MiBrazada",
     "description": "Competition-focused periodization for swimmers",
     "start_url": "/#/dashboard",
     "display": "standalone",

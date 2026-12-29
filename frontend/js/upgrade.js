@@ -36,7 +36,7 @@ async function renderUpgrade(app) {
         <div class="upgrade-view" style="max-width: 700px; margin: 0 auto;">
             <header style="margin-bottom: 2rem; text-align: center;">
                 <h1>Upgrade to Pro</h1>
-                <p style="color: var(--muted-color);">Unlock the full SwimCoach experience</p>
+                <p style="color: var(--muted-color);">Unlock the full MiBrazada experience</p>
             </header>
 
             ${notice}
@@ -92,7 +92,7 @@ function renderProActive(app) {
         <div class="card" style="text-align: center; padding: 2rem; background: var(--success-background); border-color: var(--success-color);">
             <div style="font-size: 4rem; margin-bottom: 1rem;">🌟</div>
             <h2 style="margin: 0 0 0.5rem; color: var(--success-color);">Pro Active!</h2>
-            <p style="color: var(--muted-color); margin: 0 0 1rem;">Thanks for supporting SwimCoach</p>
+            <p style="color: var(--muted-color); margin: 0 0 1rem;">Thanks for supporting MiBrazada</p>
 
             ${statusNotice}
 
@@ -165,7 +165,7 @@ function renderUpgradeCards(app) {
                 <div style="margin-top: 1.5rem; text-align: left;">
                     <label for="payer-email" style="display: block; font-size: 0.875rem; font-weight: bold; margin-bottom: 0.25rem;">MercadoPago account email</label>
                     <input type="email" id="payer-email" name="payer-email" autocomplete="email" placeholder="you@example.com" style="width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 0.375rem; box-sizing: border-box;" />
-                    <p style="margin: 0.375rem 0 0; font-size: 0.75rem; color: var(--muted-color);">Use the email of the MercadoPago account that will pay. If you leave it empty, we use your SwimCoach email.</p>
+                    <p style="margin: 0.375rem 0 0; font-size: 0.75rem; color: var(--muted-color);">Use the email of the MercadoPago account that will pay. If you leave it empty, we use your MiBrazada email.</p>
                 </div>
 
                 <button class="primary" style="width: 100%; margin-top: 1rem; padding: 1rem; font-size: 1.125rem;" onclick="startCheckout()">Upgrade to Pro - $100 MXN/month</button>

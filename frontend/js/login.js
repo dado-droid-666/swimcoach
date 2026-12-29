@@ -8,7 +8,7 @@ function renderLogin(app) {
     const html = `
         <div style="max-width: 420px; margin: 3rem auto;">
             <header style="text-align: center; margin-bottom: 2rem;">
-                <div style="font-size: 3rem; margin-bottom: 0.5rem;">🏊</div>
+                <img src="/assets/icons/icon.svg" alt="MiBrazada" style="width: 72px; height: 72px; margin-bottom: 0.75rem; border-radius: 18px;">
                 <h1 style="margin: 0;">Welcome back</h1>
                 <p style="color: var(--muted-color); margin: 0.5rem 0 0;">Log in to continue training</p>
             </header>

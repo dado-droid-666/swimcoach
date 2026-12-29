@@ -66,7 +66,7 @@ def health_db():
 
 @app.get("/api")
 def api_root():
-    return {"message": "SwimCoach API", "docs": "/docs"}
+    return {"message": "MiBrazada API", "docs": "/docs"}
 
 
 # Public legal pages must also work as direct URLs for reviewers and crawlers.

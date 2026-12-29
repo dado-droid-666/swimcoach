@@ -227,7 +227,7 @@ def test_push(
                 ((sub.p256dh or "") + (sub.auth or "")).encode()).hexdigest()[:16]
         except Exception:
             pass
-        ok, reason = send_push(sub, "SwimCoach test 🏊", "Push notifications are working.", bare=bare)
+        ok, reason = send_push(sub, "MiBrazada test 🏊", "Push notifications are working.", bare=bare)
         if ok:
             sent += 1
         else:
@@ -323,7 +323,7 @@ def dispatch_due(
         body = "Today: " + " + ".join(parts) + " — open your session 💪"
         ok_any = False
         for sub in subs:
-            ok, _ = send_push(sub, "SwimCoach reminder 🏊", body)
+            ok, _ = send_push(sub, "MiBrazada reminder 🏊", body)
             ok_any = ok_any or ok
             if ok:
                 sent += 1

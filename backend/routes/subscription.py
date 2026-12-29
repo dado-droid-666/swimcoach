@@ -42,7 +42,7 @@ def create_checkout(
     ):
         raise HTTPException(status_code=400, detail="Already on Pro plan")
 
-    # The MP payer may use a different email than the SwimCoach login. Keep
+    # The MP payer may use a different email than the MiBrazada login. Keep
     # it on the user so retries reuse the right account. An explicit empty
     # payer_email clears it and falls back to the login email.
     if data is not None:

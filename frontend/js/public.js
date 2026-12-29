@@ -7,8 +7,8 @@ function renderLanding(app) {
     const html = `
         <div style="max-width: 860px; margin: 0 auto; padding: 1rem 0 3rem;">
             <header style="text-align: center; margin: 2.5rem 0;">
-                <div style="font-size: 3.5rem;">🏊</div>
-                <h1 style="margin: 0.5rem 0;">SwimCoach — Competition-focused swim periodization</h1>
+                <img src="/assets/icons/icon.svg" alt="MiBrazada" style="width: 88px; height: 88px; border-radius: 22px; box-shadow: var(--shadow-lg);">
+                <h1 style="margin: 1rem 0 0.5rem;">MiBrazada — Competition-focused swim periodization</h1>
                 <p style="color: var(--muted-color); font-size: 1.05rem; max-width: 640px; margin: 0.75rem auto;">
                     Personalized swim training plans built around your goal race: CSS-based zones,
                     strength with KB / TRX / bodyweight, and guided sessions with timer and RPE.
@@ -47,7 +47,7 @@ function renderLanding(app) {
 
             <section class="card" style="padding: 1.5rem; margin-bottom: 1rem;">
                 <h2>Who is it for?</h2>
-                <p style="line-height: 1.7;">SwimCoach is for triathletes, open-water swimmers and pool competitors who want a structured plan without hiring a full-time coach. Beginners use technique-biased sets and conservative volume; advanced swimmers get threshold and VO2max work plus race-pace rehearsals. All plans respect rest days — recovery is part of the program.</p>
+                <p style="line-height: 1.7;">MiBrazada is for triathletes, open-water swimmers and pool competitors who want a structured plan without hiring a full-time coach. Beginners use technique-biased sets and conservative volume; advanced swimmers get threshold and VO2max work plus race-pace rehearsals. All plans respect rest days — recovery is part of the program.</p>
                 <h2>Frequently asked questions</h2>
                 <p><strong>Do I need equipment?</strong> No. Swim with any 25m/50m pool; strength adapts to what you have (KB, TRX, or bodyweight only).</p>
                 <p><strong>Is there a free plan?</strong> Yes. The free tier includes full training generation with ads. Pro ($100 MXN/month) removes ads, unlocks drag &amp; drop rescheduling and week regeneration.</p>
@@ -84,7 +84,7 @@ function renderPrivacy(app) {
             <h2>2. How we use it</h2>
             <p>To generate and adapt your training plan, show your dashboard and week views, and improve pacing zones. Anonymous training data is used for research <strong>only with your explicit consent</strong> (opt-in).</p>
             <h2>3. Advertising and cookies — Google AdSense</h2>
-            <p>SwimCoach shows ads on the free tier via Google AdSense. Google and its partners use cookies and similar technologies to serve personalized or non-personalized ads, measure performance and prevent fraud. Data collected may include cookie identifiers, IP address, device info and pages visited.</p>
+            <p>MiBrazada shows ads on the free tier via Google AdSense. Google and its partners use cookies and similar technologies to serve personalized or non-personalized ads, measure performance and prevent fraud. Data collected may include cookie identifiers, IP address, device info and pages visited.</p>
             <ul>
                 <li>Learn how Google uses data: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</li>
                 <li>Manage or opt out of personalized ads: <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a> and <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener">aboutads.info/choices</a>.</li>
@@ -95,7 +95,7 @@ function renderPrivacy(app) {
             <h2>5. Your rights</h2>
             <p>You may request access, correction or deletion of your data at <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a>. Deleting your account removes profile, plans and logs within 30 days, except anonymized research data previously consented.</p>
             <h2>6. Children</h2>
-            <p>SwimCoach is not directed at children under 13. Accounts for minors require a parent or guardian.</p>
+            <p>MiBrazada is not directed at children under 13. Accounts for minors require a parent or guardian.</p>
             <p><a href="#/">← Back to home</a></p>
         </div>
     `;
@@ -107,15 +107,15 @@ function renderTerms(app) {
             <h1>Terms of Service</h1>
             <p style="color: var(--muted-color);">Last updated: September 30, 2026.</p>
             <h2>1. Service</h2>
-            <p>SwimCoach provides automated swim training plans for informational purposes. It is not medical advice. Consult a physician before starting intense exercise; stop and seek care if you feel pain, dizziness or unusual fatigue. Never swim alone in open water.</p>
+            <p>MiBrazada provides automated swim training plans for informational purposes. It is not medical advice. Consult a physician before starting intense exercise; stop and seek care if you feel pain, dizziness or unusual fatigue. Never swim alone in open water.</p>
             <h2>2. Plans and billing</h2>
             <p>Free tier includes training generation with ads and a 1-month free trial of Pro features where offered. Pro ($100 MXN/month, via MercadoPago) removes ads and unlocks session rescheduling and week regeneration. You may cancel anytime; Pro stays active until the end of the billing period. Prices in Mexican pesos, taxes where applicable.</p>
             <h2>3. Acceptable use</h2>
             <p>One account per person; do not share credentials, scrape, or misuse the service. We may suspend accounts for abuse or payment failure.</p>
             <h2>4. Intellectual property</h2>
-            <p>Training methodology text, drill library and software are owned by SwimCoach. You may use generated plans for personal training.</p>
+            <p>Training methodology text, drill library and software are owned by MiBrazada. You may use generated plans for personal training.</p>
             <h2>5. Warranty and liability</h2>
-            <p>Service provided "as is" without warranties. To the maximum extent permitted by law, SwimCoach is not liable for injuries or indirect damages from following generated plans. You train at your own risk.</p>
+            <p>Service provided "as is" without warranties. To the maximum extent permitted by law, MiBrazada is not liable for injuries or indirect damages from following generated plans. You train at your own risk.</p>
             <h2>6. Contact and governing</h2>
             <p>Contact <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a>. These terms are governed by the laws of Mexico; disputes resolved in competent courts of Mexico City unless mandatory consumer rules provide otherwise.</p>
             <p><a href="#/">← Back to home</a> · <a href="#/privacy">Privacy Policy</a></p>
