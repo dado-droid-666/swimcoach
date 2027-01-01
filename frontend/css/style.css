@@ -164,6 +164,7 @@ label {
     font-weight: 500;
     margin-bottom: 0.375rem;
     font-size: 0.875rem;
+    color: var(--text-ocean);
 }
 
 input[type="text"],
