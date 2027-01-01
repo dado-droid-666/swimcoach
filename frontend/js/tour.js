@@ -1,6 +1,6 @@
 // Guided tour engine (coach-marks): highlights the real element with a
-// spotlight + bubble (Next/Skip, step counter, Esc/arrows). English, dark
-// ocean style. One generic motor + per-screen step definitions.
+// spotlight + bubble (Next/Skip, step counter, Esc/arrows). Translated via
+// t(), dark ocean style. One generic motor + per-screen step definitions.
 (function () {
     const SEEN_KEY = 'swimcoach_tour_seen_v1';
     let active = null;
@@ -63,11 +63,11 @@
         const spot = ov.querySelector('.tour-spot');
         const bubble = ov.querySelector('.tour-bubble');
         const count = ov.querySelector('.tour-count');
-        count.textContent = `${active.idx + 1} of ${active.steps.length}`;
-        ov.querySelector('.tour-title').textContent = step.title;
-        ov.querySelector('.tour-text').textContent = step.text;
+        count.textContent = t('tour.count', { i: active.idx + 1, n: active.steps.length });
+        ov.querySelector('.tour-title').textContent = t(step.title);
+        ov.querySelector('.tour-text').textContent = t(step.text);
         ov.querySelector('.tour-next').textContent =
-            active.idx === active.steps.length - 1 ? 'Finish ✓' : 'Next →';
+            active.idx === active.steps.length - 1 ? t('tour.finish') : t('tour.next');
         if (!found) {
             // Element not on screen (e.g. empty state): show centered notice
             spot.style.display = 'none';
@@ -108,10 +108,10 @@
                 <h3 class="tour-title" style="margin: 0.25rem 0 0.5rem;"></h3>
                 <p class="tour-text" style="margin: 0 0 1rem; color: var(--muted-color); font-size: 0.9rem; line-height: 1.5;"></p>
                 <div style="display: flex; gap: 0.5rem;">
-                    <button class="big-btn secondary tour-skip" style="margin-top: 0; padding: 12px;">Skip</button>
-                    <button class="big-btn tour-next" style="margin-top: 0; padding: 12px; flex: 2;">Next →</button>
+                    <button class="big-btn secondary tour-skip" style="margin-top: 0; padding: 12px;">${t('tour.skip')}</button>
+                    <button class="big-btn tour-next" style="margin-top: 0; padding: 12px; flex: 2;">${t('tour.next')}</button>
                 </div>
-                <button class="tour-never" style="background: none; border: none; color: var(--muted-color); font-size: 12px; margin-top: 0.75rem; cursor: pointer; text-decoration: underline;">Don't show again</button>
+                <button class="tour-never" style="background: none; border: none; color: var(--muted-color); font-size: 12px; margin-top: 0.75rem; cursor: pointer; text-decoration: underline;">${t('tour.never')}</button>
             </div>`;
         document.body.appendChild(ov);
         ov.querySelector('.tour-skip').addEventListener('click', () => closeTour(true));
@@ -152,20 +152,21 @@
         }, 900);
     }
 
+    // Step titles and texts are i18n keys, resolved when shown.
     const SESSION_STEPS = [
-        { sel: ['.tabs', '#rest-day-slot', '#tab-content'], title: 'Swim & strength tabs', text: 'Each day can have a swim session, a strength session, or both. Switch tabs to see each one.' },
-        { sel: ['#start-player-btn', '.player-nav', '#tab-content'], title: 'Guided player', text: 'Start guided session walks you block by block with a rest timer — ideal on deck.' },
-        { sel: ['#tab-content .card .tipo-badge', '#tab-content .tipo-badge', '.tipo-badge', '#tab-content'], title: 'CSS zone badges', text: 'Badges like Z3 show the intensity zone derived from your Critical Swim Speed. SPM is your target stroke rate.' },
-        { sel: '#tab-content', title: 'Sets in detail', text: 'Every set shows reps × distance, rest, pace and gear. Metronome sets show the exact SPM to dial in.' },
-        { sel: '.player-nav, #btn-siguiente', title: 'Player controls', text: 'In the player: previous/next block, rest timer presets, and a mandatory effort log (1-5) at the end.' },
-        { sel: '#btn-exit-player, .bottomnav', title: 'Bottom navigation', text: 'Today, Week, Session, Log and Profile are always one tap away at the bottom.' },
+        { sel: ['.tabs', '#rest-day-slot', '#tab-content'], title: 'tour.s1t', text: 'tour.s1x' },
+        { sel: ['#start-player-btn', '.player-nav', '#tab-content'], title: 'tour.s2t', text: 'tour.s2x' },
+        { sel: ['#tab-content .card .tipo-badge', '#tab-content .tipo-badge', '.tipo-badge', '#tab-content'], title: 'tour.s3t', text: 'tour.s3x' },
+        { sel: '#tab-content', title: 'tour.s4t', text: 'tour.s4x' },
+        { sel: '.player-nav, #btn-siguiente', title: 'tour.s5t', text: 'tour.s5x' },
+        { sel: '#btn-exit-player, .bottomnav', title: 'tour.s6t', text: 'tour.s6x' },
     ];
 
     const DASHBOARD_STEPS = [
-        { sel: '.countdown', title: 'Race countdown', text: 'Days left until your competition, computed from your macrocycle.' },
-        { sel: ['.session-card', '.countdown'], title: 'Tier & target pace', text: 'Your ML-calibrated tier and CSS target pace appear here when you take the swim test.' },
-        { sel: '#start-player-btn, .big-btn', title: "Today's session", text: 'Jump straight into today\'s guided session or log feedback for completed work.' },
-        { sel: '.card', title: 'Retest reminder', text: 'Every 6 weeks we ask for a fresh CSS test so zones and tiers stay honest.' },
+        { sel: '.countdown', title: 'tour.d1t', text: 'tour.d1x' },
+        { sel: ['.session-card', '.countdown'], title: 'tour.d2t', text: 'tour.d2x' },
+        { sel: '#start-player-btn, .big-btn', title: 'tour.d3t', text: 'tour.d3x' },
+        { sel: '.card', title: 'tour.d4t', text: 'tour.d4x' },
     ];
 
     window.startTour = startTour;

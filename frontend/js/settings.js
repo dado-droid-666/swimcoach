@@ -3,18 +3,18 @@ async function renderSettings(app) {
     const html = `
         <div class="settings-view" style="max-width: 600px; margin: 0 auto;">
             <header style="margin-bottom: 1.5rem;">
-                <h1>Settings</h1>
-                <p style="color: var(--muted-color); margin: 0;">App preferences and data management</p>
+                <h1>${t('set.title')}</h1>
+                <p style="color: var(--muted-color); margin: 0;">${t('set.subtitle')}</p>
             </header>
             
             <section class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
-                <h2 style="margin: 0 0 1rem;">Notifications</h2>
-                <p style="color: var(--muted-color); margin-bottom: 1rem;">Daily training reminders (push). iOS needs the installed PWA.</p>
+                <h2 style="margin: 0 0 1rem;">${t('set.notifications')}</h2>
+                <p style="color: var(--muted-color); margin-bottom: 1rem;">${t('set.notifHint')}</p>
 
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: var(--muted-background); border-radius: 0.5rem; margin-bottom: 1rem;">
                     <div>
-                        <strong>Training reminders</strong>
-                        <div id="push-status" style="color: var(--muted-color); font-size: 0.875rem;">Checking…</div>
+                        <strong>${t('set.reminders')}</strong>
+                        <div id="push-status" style="color: var(--muted-color); font-size: 0.875rem;">${t('set.checking')}</div>
                     </div>
                     <label class="switch">
                         <input type="checkbox" id="push-toggle" onchange="togglePush(this)">
@@ -23,84 +23,84 @@ async function renderSettings(app) {
                 </div>
 
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <label style="flex: 1; min-width: 140px;">Reminder time
+                    <label style="flex: 1; min-width: 140px;">${t('set.reminderTime')}
                         <input type="time" id="reminder-time" value="07:00" onchange="saveReminderPrefs()">
                     </label>
-                    <label style="flex: 2; min-width: 180px;">Time zone
+                    <label style="flex: 2; min-width: 180px;">${t('set.timeZone')}
                         <select id="reminder-tz" onchange="saveReminderPrefs()"></select>
                     </label>
                 </div>
-                <p style="color: var(--muted-color); font-size: 0.8rem; margin: 0.5rem 0 0;">Training days only — rest days stay silent. Reminder fires once per day.</p>
+                <p style="color: var(--muted-color); font-size: 0.8rem; margin: 0.5rem 0 0;">${t('set.reminderNote')}</p>
             </section>
             
             <section class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
-                <h2 style="margin: 0 0 1rem;">Account</h2>
+                <h2 style="margin: 0 0 1rem;">${t('set.account')}</h2>
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
                     <div>
-                        <strong>Log out</strong>
-                        <div style="font-size: 0.875rem; color: var(--muted-color);">Sign in with a different account</div>
+                        <strong>${t('set.logout')}</strong>
+                        <div style="font-size: 0.875rem; color: var(--muted-color);">${t('set.logoutDesc')}</div>
                     </div>
-                    <button class="secondary" onclick="logOut()">Log out</button>
+                    <button class="secondary" onclick="logOut()">${t('set.logout')}</button>
                 </div>
             </section>
 
             <section class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
-                <h2 style="margin: 0 0 1rem;">Change password</h2>
+                <h2 style="margin: 0 0 1rem;">${t('set.changePw')}</h2>
                 <form id="password-form" onsubmit="return false;">
                     <div style="margin-bottom: 1rem;">
-                        <label for="pw-current">Current password</label>
+                        <label for="pw-current">${t('set.currentPw')}</label>
                         <input type="password" id="pw-current" autocomplete="current-password" required minlength="1">
                     </div>
                     <div style="margin-bottom: 1rem;">
-                        <label for="pw-new">New password (min 8 characters)</label>
+                        <label for="pw-new">${t('set.newPw')}</label>
                         <input type="password" id="pw-new" autocomplete="new-password" required minlength="8">
                     </div>
                     <div style="margin-bottom: 1rem;">
-                        <label for="pw-confirm">Confirm new password</label>
+                        <label for="pw-confirm">${t('set.confirmPw')}</label>
                         <input type="password" id="pw-confirm" autocomplete="new-password" required minlength="8" oninput="hideFieldError('pw-error')">
                         <p class="field-error" id="pw-error"></p>
                     </div>
-                    <button type="submit" class="primary" id="pw-submit" onclick="changePassword()">Update password</button>
+                    <button type="submit" class="primary" id="pw-submit" onclick="changePassword()">${t('set.updatePw')}</button>
                 </form>
             </section>
 
             <section class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
-                <h2 style="margin: 0 0 1rem;">Data & Privacy</h2>
+                <h2 style="margin: 0 0 1rem;">${t('set.dataPrivacy')}</h2>
                 
                 <div style="display: flex; flex-direction: column; gap: 1rem;">
                     <button class="secondary" onclick="exportData()" style="text-align: left;">
-                        <strong>📥 Export My Data</strong>
-                        <div style="font-size: 0.875rem; color: var(--muted-color);">Download all your data as JSON</div>
+                        <strong>📥 ${t('set.exportData')}</strong>
+                        <div style="font-size: 0.875rem; color: var(--muted-color);">${t('set.exportDesc')}</div>
                     </button>
                     
                     <button class="secondary" onclick="clearCache()" style="text-align: left;">
-                        <strong>🧹 Clear Offline Cache</strong>
-                        <div style="font-size: 0.875rem; color: var(--muted-color);">Clear stored data for fresh start</div>
+                        <strong>🧹 ${t('set.clearCache')}</strong>
+                        <div style="font-size: 0.875rem; color: var(--muted-color);">${t('set.clearCacheDesc')}</div>
                     </button>
                     
                     <button class="secondary" style="background: var(--error-color); color: white; border: none;" onclick="confirmDeleteAll()" style="text-align: left;">
-                        <strong>🗑️ Delete All Data</strong>
-                        <div style="font-size: 0.875rem; color: var(--muted-color);">Permanently delete all local data</div>
+                        <strong>🗑️ ${t('set.deleteAllData')}</strong>
+                        <div style="font-size: 0.875rem; color: var(--muted-color);">${t('set.deleteAllDesc')}</div>
                     </button>
                 </div>
             </section>
             
             <section class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
-                <h2 style="margin: 0 0 1rem;">About</h2>
+                <h2 style="margin: 0 0 1rem;">${t('set.about')}</h2>
                 <div style="color: var(--muted-color); font-size: 0.875rem;">
                     <p><strong>MiBrazada</strong> v1.0.0</p>
-                    <p>Competition-focused periodization for swimmers</p>
+                    <p>${t('set.aboutTag')}</p>
                     <p style="margin-top: 1rem;">
-                        Built with FastAPI, Vanilla JS, and Pico.css<br>
-                        PWA enabled • Works offline
+                        ${t('set.builtWith')}<br>
+                        ${t('set.pwa')}
                     </p>
                 </div>
             </section>
             
             <section class="card" style="margin-bottom: 1.5rem; padding: 1.5rem; border: 1px solid var(--error-color); background: var(--error-background);">
-                <h2 style="margin: 0 0 0.5rem; color: var(--error-color);">Danger Zone</h2>
+                <h2 style="margin: 0 0 0.5rem; color: var(--error-color);">${t('set.danger')}</h2>
                 <button class="secondary" style="background: var(--error-color); color: white; border: none; width: 100%;" onclick="confirmDeleteAccount()">
-                    🗑️ Delete Account Permanently
+                    🗑️ ${t('set.deleteAccount')}
                 </button>
             </section>
         </div>
@@ -144,7 +144,7 @@ async function saveReminderPrefs() {
     try {
         await api.updateProfile({ reminder_time: timeEl.value || null, reminder_tz: tzEl.value || null });
     } catch (err) {
-        window.app.showError(err.message || 'Could not save reminder time');
+        window.app.showError(err.message || t('set.reminderFail'));
         loadReminderPrefs();
     }
 }
@@ -166,19 +166,19 @@ async function refreshPushStatus() {
         if (toggle) toggle.checked = !!on;
     };
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        set('Not supported in this browser.', false);
+        set(t('set.pushUnsupported'), false);
         if (toggle) toggle.disabled = true;
         return;
     }
     try {
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.getSubscription();
-        if (sub) { set('On — this device receives reminders.', true); return; }
+        if (sub) { set(t('set.pushOn'), true); return; }
         set(Notification.permission === 'denied'
-            ? 'Blocked — enable notifications in browser settings.'
-            : 'Off — turn on to receive reminders.', false);
+            ? t('set.pushBlocked')
+            : t('set.pushOff'), false);
     } catch {
-        set('Unavailable right now.', false);
+        set(t('set.pushUnavailable'), false);
     }
 }
 
@@ -188,13 +188,13 @@ async function togglePush(checkbox) {
         if (on) {
             const { public_key } = await api.getVapidKey();
             if (!public_key) {
-                window.app.showError('Push is not configured on the server yet.');
+                window.app.showError(t('set.pushNotConfigured'));
                 checkbox.checked = false;
                 return;
             }
             const permission = await Notification.requestPermission();
             if (permission !== 'granted') {
-                window.app.showError('Notification permission denied.');
+                window.app.showError(t('set.permDenied'));
                 checkbox.checked = false;
                 await refreshPushStatus();
                 return;
@@ -208,7 +208,7 @@ async function togglePush(checkbox) {
                 });
             }
             await api.subscribePush(sub.toJSON());
-            window.app.showSuccess('Reminders enabled on this device.');
+            window.app.showSuccess(t('set.enabledDevice'));
         } else {
             const reg = await navigator.serviceWorker.ready;
             const sub = await reg.pushManager.getSubscription();
@@ -216,11 +216,11 @@ async function togglePush(checkbox) {
                 await api.unsubscribePush(sub.endpoint).catch(() => {});
                 await sub.unsubscribe().catch(() => {});
             }
-            window.app.showSuccess('Reminders disabled on this device.');
+            window.app.showSuccess(t('set.disabledDevice'));
         }
     } catch (err) {
         checkbox.checked = !on;
-        window.app.showError(err.message || 'Could not change reminder setting');
+        window.app.showError(err.message || t('set.changeFail'));
     } finally {
         await refreshPushStatus();
     }
@@ -228,7 +228,7 @@ async function togglePush(checkbox) {
 
 function exportData() {
     if (window.exportSwimData && window.app) return window.exportSwimData(window.app);
-    alert('Export not available - please log in first');
+    alert(t('set.exportNA'));
 }
 
 async function changePassword() {
@@ -236,42 +236,42 @@ async function changePassword() {
     const next = document.getElementById('pw-new').value;
     const confirm = document.getElementById('pw-confirm').value;
     if (!current || !next) {
-        showFieldError('pw-error', 'Please complete all password fields.');
+        showFieldError('pw-error', t('set.pwMissing'));
         return;
     }
     if (next.length < 8) {
-        showFieldError('pw-error', 'New password must be at least 8 characters.');
+        showFieldError('pw-error', t('set.pwShort'));
         return;
     }
     if (next !== confirm) {
-        showFieldError('pw-error', 'New passwords do not match.');
+        showFieldError('pw-error', t('set.pwMismatch'));
         return;
     }
     hideFieldError('pw-error');
     const btn = document.getElementById('pw-submit');
     btn.disabled = true;
-    btn.textContent = 'Updating…';
+    btn.textContent = t('set.updating');
     try {
         await api.changePassword(current, next);
         document.getElementById('pw-current').value = '';
         document.getElementById('pw-new').value = '';
         document.getElementById('pw-confirm').value = '';
-        window.app.showSuccess('Password updated.');
+        window.app.showSuccess(t('set.pwUpdated'));
     } catch (err) {
-        const msg = err.message || 'Password update failed';
+        const msg = err.message || t('set.pwFail');
         if (/incorrect|current password|401/i.test(msg)) {
-            showFieldError('pw-error', 'Current password is incorrect.');
+            showFieldError('pw-error', t('set.pwWrong'));
         } else {
             window.app.showError(msg);
         }
     } finally {
         btn.disabled = false;
-        btn.textContent = 'Update password';
+        btn.textContent = t('set.updatePw');
     }
 }
 
 function clearCache() {
-    if (confirm('Clear all offline cached data? This will require re-downloading on next visit.')) {
+    if (confirm(t('set.clearConfirm'))) {
         if ('caches' in window) {
             caches.keys().then(names => {
                 names.forEach(name => caches.delete(name));
@@ -279,30 +279,30 @@ function clearCache() {
         }
         localStorage.clear();
         sessionStorage.clear();
-        alert('Cache cleared! Reload the page.');
+        alert(t('set.cacheCleared'));
         location.reload();
     }
 }
 
 function confirmDeleteAll() {
-    if (confirm('Delete ALL local data including feedback, sessions, and settings? This cannot be undone.')) {
-        if (confirm('Type "DELETE ALL" to confirm:')) {
+    if (confirm(t('set.deleteAllConfirm'))) {
+        if (confirm(t('set.deleteAllType'))) {
             localStorage.clear();
             sessionStorage.clear();
             if ('caches' in window) {
                 caches.keys().then(names => names.forEach(name => caches.delete(name)));
             }
-            alert('All local data deleted. Reload the page.');
+            alert(t('set.allDeleted'));
             location.reload();
         }
     }
 }
 
 async function confirmDeleteAccount() {
-    if (!confirm('This will PERMANENTLY delete your account and ALL data from the server. This cannot be undone!')) return;
-    const typed = prompt('Type DELETE to confirm account deletion:');
+    if (!confirm(t('set.deleteAccountConfirm'))) return;
+    const typed = prompt(t('set.typeDelete'));
     if (typed !== 'DELETE') {
-        window.app.showError('Deletion cancelled.');
+        window.app.showError(t('set.deleteCancelled'));
         return;
     }
     try {
@@ -313,10 +313,10 @@ async function confirmDeleteAccount() {
         window.app.state.competition = null;
         window.app.state.macrocycle = null;
         try { localStorage.clear(); } catch { /* noop */ }
-        window.app.showSuccess('Account deleted.');
+        window.app.showSuccess(t('set.accountDeleted'));
         setTimeout(() => { window.location.hash = '#/login'; }, 800);
     } catch (error) {
-        window.app.showError(error.message || 'Delete failed');
+        window.app.showError(error.message || t('set.deleteFail'));
     }
 }
 

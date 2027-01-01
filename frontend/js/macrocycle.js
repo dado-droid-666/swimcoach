@@ -3,9 +3,9 @@ async function renderMacrocycle(app) {
     if (!app.state.macrocycle) {
         const html = `
             <div style="max-width: 600px; margin: 2rem auto; text-align: center;">
-                <h1>Macrocycle Plan</h1>
-                <p style="color: var(--muted-color);">No macrocycle generated yet.</p>
-                <a href="#/onboarding?step=4" class="primary" style="margin-top: 1rem; display: inline-block;">Set Competition Goal</a>
+                <h1>${t('mc.title')}</h1>
+                <p style="color: var(--muted-color);">${t('mc.none')}</p>
+                <a href="#/onboarding?step=4" class="primary" style="margin-top: 1rem; display: inline-block;">${t('mc.setGoal')}</a>
             </div>
         `;
         document.getElementById('app').innerHTML = html;
@@ -18,16 +18,16 @@ async function renderMacrocycle(app) {
     const html = `
         <div class="macrocycle-view" style="max-width: 1000px; margin: 0 auto;">
             <header style="margin-bottom: 2rem;">
-                <h1 style="margin: 0 0 0.25rem; font-size: clamp(1.4rem, 6vw, 2rem);">Macrocycle Plan</h1>
+                <h1 style="margin: 0 0 0.25rem; font-size: clamp(1.4rem, 6vw, 2rem);">${t('mc.title')}</h1>
                 <p style="color: var(--muted-color); margin: 0 0 1rem;">
-                    ${competition.competition_type === 'pool' ? 'Pool' : 'Open Water'} • ${competition.competition_date} • ${macro.total_weeks} weeks
+                    ${competition.competition_type === 'pool' ? t('dash.pool') : t('dash.openWater')} • ${competition.competition_date} • ${t('mc.weeks', { n: macro.total_weeks })}
                 </p>
-                <button class="big-btn secondary" id="new-plan-btn" title="Start over keeping profile & history">↺ Start new plan</button>
+                <button class="big-btn secondary" id="new-plan-btn" title="${t('mc.newPlanTip')}">${t('mc.newPlan')}</button>
             </header>
             
             <!-- Phase Timeline -->
             <section style="margin-bottom: 2rem;">
-                <h2 style="margin-bottom: 1rem;">Phase Timeline</h2>
+                <h2 style="margin-bottom: 1rem;">${t('mc.timeline')}</h2>
                 
                 <div class="timeline" style="position: relative; padding-left: 2rem;">
                     <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--border-color);"></div>
@@ -38,14 +38,14 @@ async function renderMacrocycle(app) {
                             
                             <div style="margin-left: 1rem;">
                                 <div class="week-card-top" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                                    <span class="fase-badge" style="background: ${app.getPhaseColor(phase.name)}; color: white; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: bold;">${phase.name}</span>
-                                    <span class="week-dates" style="color: var(--muted-color); font-size: 13px;">Weeks ${Math.abs(phase.start_week)}–${Math.abs(phase.end_week)} (${phase.end_week - phase.start_week + 1} weeks)</span>
+                                    <span class="fase-badge" style="background: ${app.getPhaseColor(phase.name)}; color: white; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: bold;">${t('phase.' + phase.name)}</span>
+                                    <span class="week-dates" style="color: var(--muted-color); font-size: 13px;">${t('mc.weeksRange', { a: Math.abs(phase.start_week), b: Math.abs(phase.end_week), n: phase.end_week - phase.start_week + 1 })}</span>
                                 </div>
                                 <div style="display: flex; gap: 1.5rem; font-size: 0.875rem; color: var(--muted-color); margin-bottom: 0.5rem;">
-                                    <span>🏊 ${phase.swim_focus}</span>
-                                    <span>💪 ${phase.strength_focus}</span>
-                                    <span>Vol: ${phase.swim_volume_mult}x</span>
-                                    <span>Str: ${phase.strength_days}/wk</span>
+                                    <span>🏊 ${focusText(phase.swim_focus)}</span>
+                                    <span>💪 ${focusText(phase.strength_focus)}</span>
+                                    <span>${t('mc.vol', { x: phase.swim_volume_mult })}</span>
+                                    <span>${t('mc.str', { n: phase.strength_days })}</span>
                                 </div>
                                 
                                 <!-- Week bars -->
@@ -53,9 +53,10 @@ async function renderMacrocycle(app) {
                                     ${Array.from({length: phase.end_week - phase.start_week + 1}, (_, j) => {
                                         const week = phase.start_week + j;
                                         const isCurrent = week === getCurrentWeek(app);
+                                        const when = week < 0 ? t('mc.weeksOut', { n: Math.abs(week) }) : week === 0 ? t('mc.raceWeek') : t('mc.weeksPost', { n: week });
                                         return `
                                             <div class="week-bar" style="flex: 1; min-width: 40px; height: 24px; background: ${app.getPhaseColor(phase.name)}; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: white; font-weight: bold; ${isCurrent ? 'box-shadow: 0 0 0 2px ' + app.getPhaseColor(phase.name) : ''}" 
-                                                 title="Week ${Math.abs(week)} (${week < 0 ? Math.abs(week) + ' weeks out' : week === 0 ? 'RACE WEEK' : week + ' weeks post'})"
+                                                 title="${t('mc.weekN', { n: Math.abs(week) })} (${when})"
                                                  onclick="viewWeek(${week})">
                                                 W${Math.abs(week)}
                                             </div>
@@ -72,19 +73,19 @@ async function renderMacrocycle(app) {
             
             <!-- Key Metrics -->
             <section style="margin-bottom: 2rem;">
-                <h2>Key Metrics</h2>
+                <h2>${t('mc.metrics')}</h2>
                 <div class="grid" style="margin-bottom: 1rem;">
                     <article class="card">
-                        <h3 style="margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--muted-color);">Total Weeks</h3>
+                        <h3 style="margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--muted-color);">${t('mc.totalWeeks')}</h3>
                         <div style="font-size: 2rem; font-weight: bold;">${macro.total_weeks}</div>
                     </article>
                     <article class="card">
-                        <h3 style="margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--muted-color);">Peak Volume Week</h3>
+                        <h3 style="margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--muted-color);">${t('mc.peakVol')}</h3>
                         <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">${calculatePeakVolume(macro)}m</div>
                     </article>
                     <article class="card">
-                        <h3 style="margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--muted-color);">Taper Starts</h3>
-                        <div style="font-size: 2rem; font-weight: bold;">${Math.abs(getTaperStart(macro))} weeks out</div>
+                        <h3 style="margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--muted-color);">${t('mc.taperStarts')}</h3>
+                        <div style="font-size: 2rem; font-weight: bold;">${t('mc.weeksOut', { n: Math.abs(getTaperStart(macro)) })}</div>
                     </article>
                 </div>
             </section>
@@ -97,18 +98,17 @@ async function renderMacrocycle(app) {
 
 async function startNewPlan(e) {
     if (e) e.preventDefault();
-    const ok = confirm(
-        'Start a new plan?\n\nKEPT: profile (level, volume, equipment, days), CSS/tier, feedback history, exercise logs.\nDELETED: competition goal, macrocycle and sessions.\n\nContinue to competition setup?');
+    const ok = confirm(t('mc.resetConfirm'));
     if (!ok) return;
     try {
         await api.resetTraining();
         try { localStorage.removeItem('onboarding_data'); } catch { /* noop */ }
         await window.app.loadCompetition();
         await window.app.loadMacrocycle();
-        window.app.showSuccess('Plan cleared — set your new competition goal.');
+        window.app.showSuccess(t('mc.resetOk'));
         setTimeout(() => { window.location.hash = '#/onboarding?step=4'; }, 600);
     } catch (err) {
-        window.app.showError(err.message || 'Could not reset plan');
+        window.app.showError(err.message || t('mc.resetFail'));
     }
 }
 
@@ -187,9 +187,9 @@ function phaseProgress(phase, app) {
 
 function phaseProgressLabel(phase, app) {
     const cur = getCurrentWeek(app);
-    if (cur < phase.start_week) return 'Upcoming';
-    if (cur > phase.end_week) return 'Completed';
-    return 'In progress';
+    if (cur < phase.start_week) return t('mc.upcoming');
+    if (cur > phase.end_week) return t('mc.completed');
+    return t('mc.inProgress');
 }
 
 window.viewWeek = viewWeek;

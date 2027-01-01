@@ -21,7 +21,7 @@ async function renderFeedback(app) {
             window._fb.items = reset ? data.items : window._fb.items.concat(data.items);
             renderHistory();
         } catch (error) {
-            app.showError('Failed to load feedback history');
+            app.showError(t('fb.loadFail'));
         } finally {
             window._fb.loading = false;
         }
@@ -38,12 +38,12 @@ async function renderFeedback(app) {
                     </span>
                 </header>
                 <div style="display: flex; gap: 1rem; color: var(--muted-color); font-size: 0.875rem; margin-bottom: 0.5rem;">
-                    ${f.swim_feeling !== null && f.swim_feeling !== undefined ? `<span>🏊 Swim: ${'★'.repeat(f.swim_feeling)}${'☆'.repeat(5 - f.swim_feeling)} (${f.swim_feeling}/5)</span>` : ''}
-                    ${f.strength_feeling !== null && f.strength_feeling !== undefined ? `<span>💪 Strength: ${'★'.repeat(f.strength_feeling)}${'☆'.repeat(5 - f.strength_feeling)} (${f.strength_feeling}/5)</span>` : ''}
+                    ${f.swim_feeling !== null && f.swim_feeling !== undefined ? `<span>🏊 ${t('dash.swimLabel')}: ${'★'.repeat(f.swim_feeling)}${'☆'.repeat(5 - f.swim_feeling)} (${f.swim_feeling}/5)</span>` : ''}
+                    ${f.strength_feeling !== null && f.strength_feeling !== undefined ? `<span>💪 ${t('dash.strengthLabel')}: ${'★'.repeat(f.strength_feeling)}${'☆'.repeat(5 - f.strength_feeling)} (${f.strength_feeling}/5)</span>` : ''}
                 </div>
                 ${f.comments ? `<p style="margin: 0; font-size: 0.875rem;"></p>` : ''}
             </article>
-        `).join('') || '<p style="text-align: center; color: var(--muted-color); padding: 2rem;">No feedback logged yet</p>';
+        `).join('') || `<p style="text-align: center; color: var(--muted-color); padding: 2rem;">${t('fb.noLogs')}</p>`;
 
         // NOTE: comments rendered escaped below to avoid HTML injection
         const listEl = document.getElementById('history-list');
@@ -70,83 +70,83 @@ async function renderFeedback(app) {
     const html = `
         <div class="feedback-view" style="max-width: 600px; margin: 0 auto;">
             <header style="margin-bottom: 1.5rem;">
-                <h1>Feedback Log</h1>
-                <p style="color: var(--muted-color); margin: 0;">Track how you feel after each session</p>
+                <h1>${t('fb.title')}</h1>
+                <p style="color: var(--muted-color); margin: 0;">${t('fb.subtitle')}</p>
             </header>
             
             <!-- Feedback Form -->
             <section id="feedback-form" class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
-                <h2 style="margin: 0 0 1rem;">Log Today's Session</h2>
+                <h2 style="margin: 0 0 1rem;">${t('fb.logToday')}</h2>
                 
                 <div class="grid" style="margin-bottom: 1rem;">
-                    <label for="feedback-date">Date</label>
+                    <label for="feedback-date">${t('fb.date')}</label>
                     <input type="date" id="feedback-date" value="${preselectedDate}" max="${todayLocal}">
                 </div>
                 
                 <fieldset style="margin-bottom: 1rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem;">
-                    <legend style="margin-bottom: 0.5rem;">🏊 Swim Session</legend>
+                    <legend style="margin-bottom: 0.5rem;">${t('fb.swimSession')}</legend>
                     <div class="grid" style="margin-bottom: 0.5rem;">
                         <label>
                             <input type="checkbox" id="swim-completed" onchange="toggleSwimFields(this)">
-                            Completed swim session
+                            ${t('fb.completedSwim')}
                         </label>
                     </div>
                     <div id="swim-fields" style="display: none; margin-top: 0.5rem;">
                         <div class="grid" style="margin-bottom: 0.5rem;">
-                            <label for="swim-feeling">Feeling (1-5)</label>
+                            <label for="swim-feeling">${t('fb.feeling')}</label>
                             <select id="swim-feeling">
-                                <option value="">Select...</option>
-                                <option value="1">★☆☆☆☆ Terrible</option>
-                                <option value="2">★★☆☆☆ Poor</option>
-                                <option value="3">★★★☆☆ Okay</option>
-                                <option value="4" selected>★★★★☆ Good</option>
-                                <option value="5">★★★★★ Excellent</option>
+                                <option value="">${t('fb.select')}</option>
+                                <option value="1">★☆☆☆☆ ${t('log.terrible')}</option>
+                                <option value="2">★★☆☆☆ ${t('log.poor')}</option>
+                                <option value="3">★★★☆☆ ${t('log.okay')}</option>
+                                <option value="4" selected>★★★★☆ ${t('log.good')}</option>
+                                <option value="5">★★★★★ ${t('log.excellent')}</option>
                             </select>
                         </div>
                         <div class="grid" style="margin-bottom: 0.5rem;">
-                            <label for="swim-meters">Meters Completed</label>
-                            <input type="number" id="swim-meters" min="0" step="100" placeholder="Meters">
+                            <label for="swim-meters">${t('fb.metersCompleted')}</label>
+                            <input type="number" id="swim-meters" min="0" step="100" placeholder="${t('log.meters')}">
                         </div>
                     </div>
                 </fieldset>
                 
                 <fieldset style="margin-bottom: 1rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem;">
-                    <legend style="margin-bottom: 0.5rem;">💪 Strength Session</legend>
+                    <legend style="margin-bottom: 0.5rem;">${t('fb.strengthSession')}</legend>
                     <div class="grid" style="margin-bottom: 0.5rem;">
                         <label>
                             <input type="checkbox" id="strength-completed" onchange="toggleStrengthFields(this)">
-                            Completed strength session
+                            ${t('fb.completedStrength')}
                         </label>
                     </div>
                     <div id="strength-fields" style="display: none; margin-top: 0.5rem;">
                         <div class="grid" style="margin-bottom: 0.5rem;">
-                            <label for="strength-feeling">Feeling (1-5)</label>
+                            <label for="strength-feeling">${t('fb.feeling')}</label>
                             <select id="strength-feeling">
-                                <option value="">Select...</option>
-                                <option value="1">★☆☆☆☆ Terrible</option>
-                                <option value="2">★★☆☆☆ Poor</option>
-                                <option value="3">★★★☆☆ Okay</option>
-                                <option value="4" selected>★★★★☆ Good</option>
-                                <option value="5">★★★★★ Excellent</option>
+                                <option value="">${t('fb.select')}</option>
+                                <option value="1">★☆☆☆☆ ${t('log.terrible')}</option>
+                                <option value="2">★★☆☆☆ ${t('log.poor')}</option>
+                                <option value="3">★★★☆☆ ${t('log.okay')}</option>
+                                <option value="4" selected>★★★★☆ ${t('log.good')}</option>
+                                <option value="5">★★★★★ ${t('log.excellent')}</option>
                             </select>
                         </div>
                     </div>
                 </fieldset>
                 
                 <div class="grid" style="margin-bottom: 1rem;">
-                    <label for="feedback-comments">Notes (optional)</label>
-                    <textarea id="feedback-comments" rows="3" placeholder="How did it go? Any issues, adjustments, notes..."></textarea>
+                    <label for="feedback-comments">${t('fb.notes')}</label>
+                    <textarea id="feedback-comments" rows="3" placeholder="${t('fb.notesPh')}"></textarea>
                 </div>
                 
-                <button class="primary" onclick="submitFeedback()">Save Feedback</button>
+                <button class="primary" onclick="submitFeedback()">${t('fb.save')}</button>
             </section>
             
             <!-- History -->
             <section>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <h2 style="margin: 0;">History <span id="history-total" style="font-size: 0.875rem; color: var(--muted-color); font-weight: normal;"></span></h2>
+                    <h2 style="margin: 0;">${t('fb.history')} <span id="history-total" style="font-size: 0.875rem; color: var(--muted-color); font-weight: normal;"></span></h2>
                     <div style="display: flex; gap: 0.5rem;">
-                        <button class="secondary" onclick="loadMoreFeedback()" id="load-more-btn">Load More</button>
+                        <button class="secondary" onclick="loadMoreFeedback()" id="load-more-btn">${t('fb.loadMore')}</button>
                     </div>
                 </div>
                 
@@ -155,13 +155,13 @@ async function renderFeedback(app) {
 
             <!-- Per-exercise logs (ML data) -->
             <section style="margin-top: 1.5rem;">
-                <h2 style="margin-bottom: 1rem;">Exercise logs</h2>
-                <div id="exlog-list"><p style="color: var(--muted-color); font-size: 0.875rem;">Loading…</p></div>
+                <h2 style="margin-bottom: 1rem;">${t('fb.exerciseLogs')}</h2>
+                <div id="exlog-list"><p style="color: var(--muted-color); font-size: 0.875rem;">${t('fb.loading')}</p></div>
             </section>
             
             ${app.state.tier === 'free' ? `
                 <div class="ad-banner" style="margin-top: 2rem; text-align: center; min-height: 90px;">
-                    <div style="font-size: 10px; color: var(--muted-color); text-transform: uppercase; letter-spacing: .08em;">Advertisement</div>
+                    <div style="font-size: 10px; color: var(--muted-color); text-transform: uppercase; letter-spacing: .08em;">${t('dash.ad')}</div>
                     <ins class="adsbygoogle"
                          style="display:block"
                           data-ad-client="ca-pub-4540036176937342"
@@ -196,7 +196,7 @@ async function loadExerciseLogs() {
     try {
         const logs = await api.getExerciseLogs(100);
         if (!logs.length) {
-            box.innerHTML = '<p style="color: var(--muted-color); font-size: 0.875rem;">No exercise logs yet — finish a guided session to record weight, reps and effort.</p>';
+            box.innerHTML = `<p style="color: var(--muted-color); font-size: 0.875rem;">${t('fb.noExLogs')}</p>`;
             return;
         }
         const byDate = {};
@@ -214,7 +214,7 @@ async function loadExerciseLogs() {
                 </div>
             </article>`).join('');
     } catch {
-        box.innerHTML = '<p style="color: var(--muted-color); font-size: 0.875rem;">Could not load exercise logs.</p>';
+        box.innerHTML = `<p style="color: var(--muted-color); font-size: 0.875rem;">${t('fb.exLogFail')}</p>`;
     }
 }
 
@@ -248,23 +248,23 @@ async function submitFeedback() {
     }
     
     if (!data.swim_completed && !data.strength_completed) {
-        alert('Please mark at least one session as completed');
+        alert(t('fb.alertPick'));
         return;
     }
     
     if (data.swim_completed && !data.swim_feeling) {
-        alert('Please select a feeling for swim');
+        alert(t('fb.alertSwimFeel'));
         return;
     }
     
     if (data.strength_completed && !data.strength_feeling) {
-        alert('Please select a feeling for strength');
+        alert(t('fb.alertStrFeel'));
         return;
     }
     
     try {
         await api.submitFeedback(data);
-        window.app.showSuccess('Feedback saved!');
+        window.app.showSuccess(t('fb.saved'));
         
         // Reset form
         document.getElementById('swim-completed').checked = false;

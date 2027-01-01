@@ -95,7 +95,7 @@ def audit():
                     seen_ids[ident] = i
             for m in INS_RE.finditer(line):
                 window = "\n".join(lines[max(0, i - 13):i - 1])
-                if "Advertisement" not in window:
+                if "Advertisement" not in window and not re.search(r"t\('(dash|land)\.ad'\)", window):
                     findings.append(("ad-label", rel, i, snippet_of(line)))
             for m in CLIENT_RE.finditer(line):
                 if m.group(1) not in AD_CLIENT_ALLOW:

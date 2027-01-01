@@ -75,7 +75,7 @@ class App {
     async retryProfile() {
         await this.loadProfile();
         if (this.state.profileError) {
-            this.showError('Still unavailable. Please try again in a moment.');
+            this.showError(t('app.stillDown'));
             return;
         }
         await this.loadCompetition();
@@ -90,17 +90,16 @@ class App {
         document.getElementById('app').innerHTML = `
             <section class="container" style="padding: 2rem 1rem; max-width: 560px; margin: 0 auto;">
                 <div class="card" style="padding: 1.5rem;">
-                    <h2 style="margin-top: 0;">We couldn't load your data</h2>
+                    <h2 style="margin-top: 0;">${t('app.svcTitle')}</h2>
                     <p style="color: var(--muted-color);">
-                        The server returned an error while loading your profile${detail}.
-                        Your account and training plan are safe — this is not an onboarding problem.
+                        ${t('app.svcBody', { detail })}
                     </p>
                     <p style="color: var(--muted-color); font-size: 0.875rem;">
-                        If this keeps happening, the service may be updating. Try again in a minute.
+                        ${t('app.svcHint')}
                     </p>
                     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <button class="primary" onclick="app.retryProfile()">Try again</button>
-                        <button class="secondary" onclick="logOut()">Log out</button>
+                        <button class="primary" onclick="app.retryProfile()">${t('app.retry')}</button>
+                        <button class="secondary" onclick="logOut()">${t('prof.logout')}</button>
                     </div>
                 </div>
             </section>
@@ -164,10 +163,10 @@ class App {
         banner.className = 'container';
         banner.style.cssText = 'margin-top: 1rem; padding: 1rem; background: var(--primary); color: #06333b; border-radius: 14px; display: flex; justify-content: space-between; align-items: center;';
         banner.innerHTML = `
-            <span>Install MiBrazada for offline access and notifications</span>
+            <span>${t('app.installMsg')}</span>
             <div>
-                <button class="secondary" id="install-btn">Install</button>
-                <button class="secondary" id="dismiss-install" style="margin-left: 0.5rem;">Dismiss</button>
+                <button class="secondary" id="install-btn">${t('app.install')}</button>
+                <button class="secondary" id="dismiss-install" style="margin-left: 0.5rem;">${t('app.dismiss')}</button>
             </div>
         `;
         
@@ -345,7 +344,7 @@ class App {
 
     formatDate(dateStr) {
         const date = new Date(dateStr);
-        return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        return date.toLocaleDateString(currentLang === 'es' ? 'es-MX' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     }
 
     formatDuration(minutes) {

@@ -31,18 +31,19 @@ async function renderWeek(app, startParam) {
         ? new Date(parseInt(startParam.slice(0, 4)), parseInt(startParam.slice(5, 7)) - 1, parseInt(startParam.slice(8, 10)))
         : new Date();
     if (isNaN(base.getTime())) {
-        app.showError('Invalid week date');
+        app.showError(t('week.invalidDate'));
         window.location.hash = '#/dashboard';
         return;
     }
     const monday = mondayOf(base);
     const startISO = toISODate(monday);
+    const loc = currentLang === 'es' ? 'es-MX' : 'en-US';
 
     let week;
     try {
         week = await api.getWeekPlan(startISO);
     } catch (err) {
-        app.showError(err.message || 'Failed to load week');
+        app.showError(err.message || t('week.loadFail'));
         return;
     }
 
@@ -60,9 +61,9 @@ async function renderWeek(app, startParam) {
         if (jump && jump !== startISO) {
             emptyNotice = `
                 <article class="card" style="margin-bottom: 1rem; border-left: 4px solid var(--warning-color);">
-                    <strong>No sessions this week.</strong>
-                    <div style="color: var(--muted-color); font-size: 0.875rem; margin: 0.25rem 0 0.75rem;">Your plan trains other weeks — jump straight there.</div>
-                    <button class="big-btn secondary" onclick="location.hash='#/week?start=${jump}'">Go to my training week →</button>
+                    <strong>${t('week.noSessions')}</strong>
+                    <div style="color: var(--muted-color); font-size: 0.875rem; margin: 0.25rem 0 0.75rem;">${t('week.otherWeeks')}</div>
+                    <button class="big-btn secondary" onclick="location.hash='#/week?start=${jump}'">${t('week.goTraining')}</button>
                 </article>`;
         }
     }
@@ -74,7 +75,7 @@ async function renderWeek(app, startParam) {
         const isToday = iso === toISODate(new Date());
         days.push({
             iso,
-            name: d.toLocaleDateString('en-US', { weekday: 'short' }),
+            name: d.toLocaleDateString(loc, { weekday: 'short' }),
             num: d.getDate(),
             swim: swimByDate[iso] || null,
             strength: strByDate[iso] || null,
@@ -101,12 +102,12 @@ async function renderWeek(app, startParam) {
         } catch { /* offline: sin nudge por feeling */ }
         const weekTouchesToday = startISO <= todayISO && todayISO <= toISODate(addDays(monday, 6));
         if (weekTouchesToday && (missed >= 2 || (minFeeling != null && minFeeling <= 2))) {
-            const why = missed >= 2 ? `perdiste ${missed} sesiones` : `feeling ${minFeeling}/5`;
+            const why = missed >= 2 ? t('week.missed', { n: missed }) : t('week.feeling', { v: minFeeling });
             adaptNotice = `
                 <article class="card" style="margin-bottom: 1rem; border-left: 4px solid var(--primary);">
-                    <strong>¿Ajustamos la semana?</strong>
-                    <div style="color: var(--muted-color); font-size: 0.875rem; margin: 0.25rem 0 0.75rem;">Veo que ${why}. Regenerar adapta el volumen (lo perdido no se apila).${isPro ? '' : ' Necesitas Pro.'}</div>
-                    <button class="big-btn secondary" id="adapt-regen">Adaptar mi semana →</button>
+                    <strong>${t('week.adaptTitle')}</strong>
+                    <div style="color: var(--muted-color); font-size: 0.875rem; margin: 0.25rem 0 0.75rem;">${t('week.adaptText', { why })}${isPro ? '' : ` ${t('week.needPro')}`}</div>
+                    <button class="big-btn secondary" id="adapt-regen">${t('week.adaptBtn')}</button>
                 </article>`;
         }
     } catch { /* el nudge nunca rompe la vista */ }
@@ -114,10 +115,8 @@ async function renderWeek(app, startParam) {
     const prevISO = toISODate(addDays(monday, -7));
     const nextISO = toISODate(addDays(monday, 7));
     const isPro = window.app && window.app.state.tier === 'pro';
-    const regenLink = isPro
-        ? `<a href="#" id="regen-week" style="font-size: 13px;">↻ Regenerate</a>`
-        : `<a href="#" id="regen-week" style="font-size: 13px; opacity: 0.55;" title="Pro feature">🔒 Regenerate</a>`;
-    const title = `${monday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${addDays(monday, 6).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    const regenLink = `<a href="#" id="regen-week" style="font-size: 13px;${isPro ? '' : ' opacity: 0.55;'}" title="${isPro ? '' : t('week.proFeature')}">${isPro ? t('week.regenerate') : t('week.regenerateLock')}</a>`;
+    const title = `${monday.toLocaleDateString(loc, { month: 'short', day: 'numeric' })} – ${addDays(monday, 6).toLocaleDateString(loc, { month: 'short', day: 'numeric' })}`;
 
     const dayType = (day) => {
         if (day.swim && day.strength) return 'tipo-competencia';
@@ -128,10 +127,10 @@ async function renderWeek(app, startParam) {
 
     document.getElementById('app').innerHTML = `
         <div style="max-width: 520px; margin: 0 auto;">
-            <div class="topbar" style="gap: 0.75rem; flex-wrap: wrap;"><span class="brand">Your <b>week</b></span><span style="display: flex; gap: 0.75rem; align-items: center;"><a href="#/macrocycle" style="font-size: 13px;">Full plan →</a><a href="#" id="move-mode-btn" style="font-size: 13px;${isPro ? '' : ' opacity: 0.55;'}" title="${isPro ? 'Move sessions between days' : 'Pro feature'}">${isPro ? '✥ Move' : '🔒 Move'}</a>${regenLink}</span></div>
+            <div class="topbar" style="gap: 0.75rem; flex-wrap: wrap;"><span class="brand">${t('week.yourWeek')}</span><span style="display: flex; gap: 0.75rem; align-items: center;"><a href="#/macrocycle" style="font-size: 13px;">${t('week.fullPlan')}</a><a href="#" id="move-mode-btn" style="font-size: 13px;${isPro ? '' : ' opacity: 0.55;'}" title="${isPro ? t('week.moveTip') : t('week.proFeature')}">${isPro ? t('week.move') : t('week.moveLock')}</a>${regenLink}</span></div>
             <div class="semana-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
                 <button class="semana-nav-btn" onclick="location.hash='#/week?start=${prevISO}'">←</button>
-                <div style="text-align:center"><div id="semana-titulo" style="font-weight: 700;">${title}</div><div style="font-size: 11px; color: var(--muted-color);">Tap a day to open · ✥ Move needs Pro</div></div>
+                <div style="text-align:center"><div id="semana-titulo" style="font-weight: 700;">${title}</div><div style="font-size: 11px; color: var(--muted-color);">${t('week.hint')}</div></div>
                 <button class="semana-nav-btn" onclick="location.hash='#/week?start=${nextISO}'">→</button>
             </div>
             <div id="week-list">
@@ -142,13 +141,13 @@ async function renderWeek(app, startParam) {
                          ondragover="event.preventDefault()" ondrop="dropSession(event, '${day.iso}')"
                          style="cursor: pointer;" onclick="weekDayTap('${day.iso}')">
                         <div class="day-row-left" style="display: flex; flex-direction: column; width: 78px; flex-shrink: 0;">
-                            <span class="day-name">${day.name}${day.isToday ? ' · Today' : ''}</span>
+                            <span class="day-name">${day.name}${day.isToday ? ` · ${t('week.today')}` : ''}</span>
                             <span class="day-date">${day.num}</span>
                         </div>
                         <div class="day-row-mid" style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
-                            ${day.swim ? `<span draggable="true" ondragstart="dragSession(event, 'swim', ${day.swim.id})" onclick="badgeTap(event, 'swim', ${day.swim.id}, '${day.iso}')" title="Open session"><span class="tipo-badge tipo-alberca">Swim</span> <span class="day-total">${day.swim.total_meters.toLocaleString()}m · ${day.swim.focus || ''}</span></span>` : ''}
-                            ${day.strength ? `<span draggable="true" ondragstart="dragSession(event, 'strength', ${day.strength.id})" onclick="badgeTap(event, 'strength', ${day.strength.id}, '${day.iso}')" title="Open session"><span class="tipo-badge tipo-fuerza">Strength</span> <span class="day-total">${day.strength.exercises?.length || 0} ex · ${day.strength.focus || ''}</span></span>` : ''}
-                            ${!day.swim && !day.strength ? `<span class="day-total">Rest day</span>` : ''}
+                            ${day.swim ? `<span draggable="true" ondragstart="dragSession(event, 'swim', ${day.swim.id})" onclick="badgeTap(event, 'swim', ${day.swim.id}, '${day.iso}')" title="${t('week.openSession')}"><span class="tipo-badge tipo-alberca">${t('week.swim')}</span> <span class="day-total">${day.swim.total_meters.toLocaleString()}m · ${focusText(day.swim.focus || '')}</span></span>` : ''}
+                            ${day.strength ? `<span draggable="true" ondragstart="dragSession(event, 'strength', ${day.strength.id})" onclick="badgeTap(event, 'strength', ${day.strength.id}, '${day.iso}')" title="${t('week.openSession')}"><span class="tipo-badge tipo-fuerza">${t('week.strength')}</span> <span class="day-total">${day.strength.exercises?.length || 0} ${t('week.exShort')} · ${focusText(day.strength.focus || '')}</span></span>` : ''}
+                            ${!day.swim && !day.strength ? `<span class="day-total">${t('week.restDay')}</span>` : ''}
                         </div>
                         <div class="day-row-right">→</div>
                     </div>
@@ -165,13 +164,13 @@ async function renderWeek(app, startParam) {
     document.getElementById('regen-week').addEventListener('click', async (e) => {
         e.preventDefault();
         if (!requireProUI()) return;
-        if (!confirm(`Regenerate week of ${startISO}? Current sessions will be replaced.`)) return;
+        if (!confirm(t('week.regenConfirm', { date: startISO }))) return;
         try {
             const res = await api.regenerateWeek(startISO);
-            window.app.showSuccess(`Week regenerated (${res.swim_sessions} swim + ${res.strength_sessions} strength)`);
+            window.app.showSuccess(t('week.regenOk', { swim: res.swim_sessions, strength: res.strength_sessions }));
             renderWeek(window.app, startISO);
         } catch (err) {
-            window.app.showError(err.message || 'Regenerate failed');
+            window.app.showError(err.message || t('week.regenFail'));
         }
     });
     if (window.app) window.app.updateNav();
@@ -179,7 +178,7 @@ async function renderWeek(app, startParam) {
 
 function requireProUI() {
     if (window.app && window.app.state.tier === 'pro') return true;
-    if (window.app) window.app.showError('Pro feature — upgrade to move or regenerate sessions.');
+    if (window.app) window.app.showError(t('week.proOnly'));
     setTimeout(() => { window.location.hash = '#/upgrade'; }, 800);
     return false;
 }
@@ -205,14 +204,14 @@ function setMoveMode(on) {
     _moveMode = on;
     _movePick = null;
     const btn = document.getElementById('move-mode-btn');
-    if (btn) btn.textContent = on ? '✖ Cancel move' : '✥ Move';
+    if (btn) btn.textContent = on ? t('week.cancelMove') : t('week.move');
 }
 
 function toggleMoveMode(e) {
     if (e) e.preventDefault();
     if (!_moveMode && !requireProUI()) return;
     setMoveMode(!_moveMode);
-    if (_moveMode) window.app.showSuccess('Move mode: tap a session, then tap a day.');
+    if (_moveMode) window.app.showSuccess(t('week.moveHelp'));
 }
 
 function badgeTap(e, type, id, iso) {
@@ -228,11 +227,11 @@ function pickSession(e, type, id) {
     if (e) e.stopPropagation();
     if (_movePick && _movePick.type === type && _movePick.id === id) {
         _movePick = null;
-        window.app.showSuccess('Move cancelled — pick another session or exit move mode.');
+        window.app.showSuccess(t('week.cancelPick'));
         return;
     }
     _movePick = { type, id };
-    window.app.showSuccess('Session picked — tap a day to move it.');
+    window.app.showSuccess(t('week.picked'));
 }
 
 function weekDayTap(iso) {
@@ -252,11 +251,11 @@ async function moveSessionTo(targetISO, raw) {
     if (!sel || !sel.type || !sel.id) return;
     try {
         await api.moveSession(sel.type, sel.id, targetISO);
-        window.app.showSuccess(`Moved to ${targetISO}`);
+        window.app.showSuccess(t('week.movedTo', { date: targetISO }));
         setMoveMode(false);
         renderWeek(window.app, targetISO);
     } catch (err) {
-        window.app.showError(err.message || 'Move failed (day may be occupied)');
+        window.app.showError(err.message || t('week.moveFail'));
     }
 }
 
@@ -279,8 +278,8 @@ function trainingWeekMonday() {
         const start = new Date(race.getFullYear(), race.getMonth(), race.getDate());
         start.setDate(start.getDate() - macro.total_weeks * 7);
         const today = new Date();
-        const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const anchor = t < start ? start : (t > race ? race : t);
+        const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const anchor = now < start ? start : (now > race ? race : now);
         const mon = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
         mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
         return mon.toLocaleDateString('en-CA');

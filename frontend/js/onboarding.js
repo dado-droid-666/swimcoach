@@ -1,11 +1,17 @@
 // Onboarding Flow
 const ONBOARDING_STEPS = [
-    { id: 'profile', title: 'Your Profile', component: 'ProfileStep' },
-    { id: 'equipment', title: 'Equipment', component: 'EquipmentStep' },
-    { id: 'goals', title: 'Goals', component: 'GoalsStep' },
-    { id: 'competition', title: 'Competition', component: 'CompetitionStep' },
-    { id: 'confirm', title: 'Confirm', component: 'ConfirmStep' }
+    { id: 'profile', title: 'ob.step.profile', component: 'ProfileStep' },
+    { id: 'equipment', title: 'ob.step.equipment', component: 'EquipmentStep' },
+    { id: 'goals', title: 'ob.step.goals', component: 'GoalsStep' },
+    { id: 'competition', title: 'ob.step.competition', component: 'CompetitionStep' },
+    { id: 'confirm', title: 'ob.step.confirm', component: 'ConfirmStep' }
 ];
+
+const OB_EVENT_WORDS = { free: 'ob.ev.free', back: 'ob.ev.back', breast: 'ob.ev.breast', fly: 'ob.ev.fly' };
+
+function obEventLabel(e) {
+    return e.split('_').map((p, i) => i === 0 ? p : (OB_EVENT_WORDS[p] ? t(OB_EVENT_WORDS[p]) : p.toUpperCase())).join(' ').toUpperCase();
+}
 
 function renderOnboarding(app) {
     const rawStep = new URLSearchParams(window.location.hash.split('?')[1] || '').get('step') || '1';
@@ -22,12 +28,12 @@ function renderOnboarding(app) {
                     <div class="progress-fill" style="height: 100%; background: var(--primary); width: ${(step / ONBOARDING_STEPS.length) * 100}%; transition: width 0.3s;"></div>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; color: var(--muted-color);">
-                    ${ONBOARDING_STEPS.map((s, i) => `<span class="${i < step ? 'text-primary' : ''}">${s.title}</span>`).join('')}
+                    ${ONBOARDING_STEPS.map((s, i) => `<span class="${i < step ? 'text-primary' : ''}">${t(s.title)}</span>`).join('')}
                 </div>
             </div>
             
-            <h2 style="margin-bottom: 0.5rem;">${currentStep.title}</h2>
-            <p style="color: var(--muted-color); margin-bottom: 2rem;">Step ${step} of ${ONBOARDING_STEPS.length}</p>
+            <h2 style="margin-bottom: 0.5rem;">${t(currentStep.title)}</h2>
+            <p style="color: var(--muted-color); margin-bottom: 2rem;">${t('ob.stepOf', { i: step, n: ONBOARDING_STEPS.length })}</p>
             
             <div id="step-content">
                 ${getStepComponent(step, app)}
@@ -35,10 +41,10 @@ function renderOnboarding(app) {
             
             <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
                 <button class="secondary" onclick="goToStep(${step - 1})" ${step === 1 ? 'disabled' : ''}>
-                    ← Back
+                    ${t('ob.back')}
                 </button>
                 <button class="primary" onclick="nextStep(${step}, event)" ${step === ONBOARDING_STEPS.length ? 'disabled' : ''}>
-                    ${step === ONBOARDING_STEPS.length ? 'Complete Setup' : 'Next →'}
+                    ${step === ONBOARDING_STEPS.length ? t('ob.complete') : t('ob.next')}
                 </button>
             </div>
         </div>
@@ -82,7 +88,7 @@ async function prefillSavedTest() {
             saveTierAssessment({ tier: t.tier, cssPace: t.css_pace_100_seg, modelVersion: t.modelo_version });
         }
         const pv = document.getElementById('css-preview');
-        if (pv && t.date) pv.textContent += ` (saved test from ${t.date} — edit to retake)`;
+        if (pv && t.date) pv.textContent += ` ${window.t('ob.savedTest', { date: t.date })}`;
     } catch { /* no saved test yet: manual entry */ }
 }
 
@@ -101,66 +107,66 @@ function profileStep(app) {
     return `
         <form id="profile-form">
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="level">Level</label>
+                <label for="level">${t('prof.level')}</label>
                 <select id="level" name="level" required onchange="updateVolumePreview()">
-                    <option value="beginner">Beginner (0-1 year)</option>
-                    <option value="intermediate" selected>Intermediate (1-3 years)</option>
-                    <option value="advanced">Advanced (3+ years)</option>
+                    <option value="beginner">${t('ob.lvl.beg')}</option>
+                    <option value="intermediate" selected>${t('ob.lvl.int')}</option>
+                    <option value="advanced">${t('ob.lvl.adv')}</option>
                 </select>
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="swim_days_per_week">Swim Days per Week</label>
+                <label for="swim_days_per_week">${t('ob.swimDays')}</label>
                 <input type="number" id="swim_days_per_week" name="swim_days_per_week" min="3" max="6" value="4" required oninput="updateVolumePreview()">
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="target_volume_per_session">Target Volume per Session (meters)</label>
+                <label for="target_volume_per_session">${t('ob.targetVol')}</label>
                 <input type="number" id="target_volume_per_session" name="target_volume_per_session" min="1500" max="8000" value="3000" step="100" required oninput="updateVolumePreview()">
                 <p id="volume-preview" style="font-size: 0.875rem; color: var(--muted-color); margin: 0.25rem 0 0;"></p>
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="session_duration_min">Session Duration (minutes)</label>
+                <label for="session_duration_min">${t('ob.duration')}</label>
                 <input type="number" id="session_duration_min" name="session_duration_min" min="45" max="150" value="90" required>
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="ftp_pace_per_100">FTP/Threshold Pace per 100m (seconds, optional)</label>
-                <input type="number" id="ftp_pace_per_100" name="ftp_pace_per_100" min="60" max="300" placeholder="e.g., 95 for 1:35/100m">
+                <label for="ftp_pace_per_100">${t('ob.ftp')}</label>
+                <input type="number" id="ftp_pace_per_100" name="ftp_pace_per_100" min="60" max="300" placeholder="${t('ob.ftpPh')}">
             </div>
 
             <fieldset style="margin-bottom: 1rem;">
-                <legend>Swim test — CSS (optional, powers ML level calibration)</legend>
-                <p style="font-size: 0.8rem; color: var(--muted-color); margin: 0 0 0.75rem;">Swim 400m and 200m all-out (rest between). We compute your Critical Swim Speed and calibrate your level.</p>
+                <legend>${t('ob.cssLegend')}</legend>
+                <p style="font-size: 0.8rem; color: var(--muted-color); margin: 0 0 0.75rem;">${t('ob.cssDesc')}</p>
                 <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
-                    <label style="flex: 1;">400m min<input type="number" id="css_400_min" name="css_400_min" min="0" placeholder="min" oninput="updateCssPreview()"></label>
-                    <label style="flex: 1;">400m sec<input type="number" id="css_400_sec" name="css_400_sec" min="0" max="59" placeholder="sec" oninput="updateCssPreview()"></label>
+                    <label style="flex: 1;">${t('ob.m400')}<input type="number" id="css_400_min" name="css_400_min" min="0" placeholder="${t('ob.min')}" oninput="updateCssPreview()"></label>
+                    <label style="flex: 1;">${t('ob.s400')}<input type="number" id="css_400_sec" name="css_400_sec" min="0" max="59" placeholder="${t('ob.sec')}" oninput="updateCssPreview()"></label>
                 </div>
                 <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
-                    <label style="flex: 1;">200m min<input type="number" id="css_200_min" name="css_200_min" min="0" placeholder="min" oninput="updateCssPreview()"></label>
-                    <label style="flex: 1;">200m sec<input type="number" id="css_200_sec" name="css_200_sec" min="0" max="59" placeholder="sec" oninput="updateCssPreview()"></label>
+                    <label style="flex: 1;">${t('ob.m200')}<input type="number" id="css_200_min" name="css_200_min" min="0" placeholder="${t('ob.min')}" oninput="updateCssPreview()"></label>
+                    <label style="flex: 1;">${t('ob.s200')}<input type="number" id="css_200_sec" name="css_200_sec" min="0" max="59" placeholder="${t('ob.sec')}" oninput="updateCssPreview()"></label>
                 </div>
                 <div style="display: flex; gap: 0.5rem;">
-                    <label style="flex: 1;">50m sec (optional)<input type="number" id="css_50_sec" name="css_50_sec" min="0" step="0.1" placeholder="sec" oninput="updateCssPreview()"></label>
-                    <label style="flex: 1;">Strokes per 50m easy freestyle (optional)<input type="number" id="css_strokes_50" name="css_strokes_50" min="20" max="120" placeholder="e.g., 42" oninput="updateCssPreview()"></label>
+                    <label style="flex: 1;">${t('ob.s50')}<input type="number" id="css_50_sec" name="css_50_sec" min="0" step="0.1" placeholder="${t('ob.sec')}" oninput="updateCssPreview()"></label>
+                    <label style="flex: 1;">${t('ob.strokes50')}<input type="number" id="css_strokes_50" name="css_strokes_50" min="20" max="120" placeholder="${t('ob.strokesPh')}" oninput="updateCssPreview()"></label>
                 </div>
-                <p style="font-size: 0.8rem; color: var(--muted-color); margin: 0.5rem 0 0;">Count your strokes for one easy 50m of freestyle. 50+ usually means technique work helps — we'll add drill + distance-per-stroke sets.</p>
+                <p style="font-size: 0.8rem; color: var(--muted-color); margin: 0.5rem 0 0;">${t('ob.strokesDesc')}</p>
                 <p id="css-preview" style="font-size: 0.875rem; color: var(--primary); margin: 0.5rem 0 0;"></p>
             </fieldset>
 
             <fieldset style="margin-bottom: 1rem;">
-                <legend>Athlete data (optional, improves ML calibration)</legend>
+                <legend>${t('ob.athlete')}</legend>
                 <div style="display: flex; gap: 0.5rem;">
-                    <label style="flex: 1;">Age<input type="number" id="ath_age" name="ath_age" min="10" max="90" placeholder="years"></label>
-                    <label style="flex: 1;">Weight (kg)<input type="number" id="ath_weight" name="ath_weight" min="30" max="200" step="0.5" placeholder="kg"></label>
-                    <label style="flex: 1;">Height (cm)<input type="number" id="ath_height" name="ath_height" min="120" max="220" placeholder="cm"></label>
+                    <label style="flex: 1;">${t('ob.age')}<input type="number" id="ath_age" name="ath_age" min="10" max="90" placeholder="${t('ob.years')}"></label>
+                    <label style="flex: 1;">${t('ob.weight')}<input type="number" id="ath_weight" name="ath_weight" min="30" max="200" step="0.5" placeholder="${t('ob.kg')}"></label>
+                    <label style="flex: 1;">${t('ob.height')}<input type="number" id="ath_height" name="ath_height" min="120" max="220" placeholder="${t('ob.cm')}"></label>
                 </div>
             </fieldset>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="injury_notes">Injury Notes / Limitations</label>
-                <textarea id="injury_notes" name="injury_notes" rows="3" placeholder="e.g., shoulder issues, knee problems..."></textarea>
+                <label for="injury_notes">${t('ob.injury')}</label>
+                <textarea id="injury_notes" name="injury_notes" rows="3" placeholder="${t('ob.injuryPh')}"></textarea>
             </div>
         </form>
     `;
@@ -173,24 +179,24 @@ function equipmentStep(app) {
     return `
         <form id="equipment-form" onsubmit="return false;">
         <fieldset style="margin-bottom: 1.5rem;">
-            <legend style="margin-bottom: 1rem;">Swim Equipment (available)</legend>
+            <legend style="margin-bottom: 1rem;">${t('ob.swimEq')}</legend>
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
                 ${swimEquip.map(e => `
                     <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer;" onclick="pillClick(event, this)">
                         <input type="checkbox" name="swim_equip" value="${e}" onchange="toggleEquipment(this)">
-                        ${e.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        ${t('prof.eq.' + e)}
                     </label>
                 `).join('')}
             </div>
         </fieldset>
         
         <fieldset>
-            <legend style="margin-bottom: 1rem;">Strength Equipment (available)</legend>
+            <legend style="margin-bottom: 1rem;">${t('ob.strEq')}</legend>
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
                 ${strengthEquip.map(e => `
                     <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer;" onclick="pillClick(event, this)">
                         <input type="checkbox" name="strength_equip" value="${e}" checked onchange="toggleEquipment(this)">
-                        ${e.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())} ${e === 'bodyweight' ? '(always included)' : ''}
+                        ${t('prof.eq.' + e)} ${e === 'bodyweight' ? t('ob.alwaysIncl') : ''}
                     </label>
                 `).join('')}
             </div>
@@ -203,34 +209,34 @@ function goalsStep(app) {
     return `
         <form id="goals-form">
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="primary_goal">Primary Goal</label>
+                <label for="primary_goal">${t('ob.primaryGoal')}</label>
                 <select id="primary_goal" name="primary_goal" required>
-                    <option value="endurance">Endurance / Aerobic Base</option>
-                    <option value="speed">Speed / Sprint</option>
-                    <option value="technique">Technique Improvement</option>
-                    <option value="mixed">Balanced / Mixed</option>
+                    <option value="endurance">${t('ob.goal.endurance')}</option>
+                    <option value="speed">${t('ob.goal.speed')}</option>
+                    <option value="technique">${t('ob.goal.technique')}</option>
+                    <option value="mixed">${t('ob.goal.mixed')}</option>
                 </select>
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="preferred_strokes">Preferred Strokes</label>
+                <label for="preferred_strokes">${t('ob.strokesPref')}</label>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
                     ${['freestyle', 'backstroke', 'breaststroke', 'butterfly', 'im'].map(s => `
                         <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer;" onclick="pillClick(event, this)">
                             <input type="checkbox" name="preferred_strokes" value="${s}" ${s === 'freestyle' ? 'checked' : ''} onchange="toggleStroke(this)">
-                            ${s.charAt(0).toUpperCase() + s.slice(1)}
+                            ${t('prof.stroke.' + s)}
                         </label>
                     `).join('')}
                 </div>
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="available_days">Training Days (Mon=0 … Sun=6)</label>
+                <label for="available_days">${t('ob.trainDays')}</label>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                    ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => `
+                    ${['prof.mon', 'prof.tue', 'prof.wed', 'prof.thu', 'prof.fri', 'prof.sat', 'prof.sun'].map((d, i) => `
                         <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer;" onclick="pillClick(event, this)">
                             <input type="checkbox" name="available_days" value="${i}" ${[1,3,5].includes(i) ? 'checked' : ''} onchange="toggleDay(this)">
-                            ${d}
+                            ${t(d)}
                         </label>
                     `).join('')}
                 </div>
@@ -248,27 +254,27 @@ function competitionStep(app) {
     return `
         <form id="competition-form">
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="competition_type">Competition Type</label>
+                <label for="competition_type">${t('ob.compType')}</label>
                 <select id="competition_type" name="competition_type" required onchange="toggleCompetitionFields(this)">
-                    <option value="pool">Pool Competition</option>
-                    <option value="open_water">Open Water</option>
+                    <option value="pool">${t('ob.poolComp')}</option>
+                    <option value="open_water">${t('ob.ow')}</option>
                 </select>
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="competition_date">Competition Date</label>
+                <label for="competition_date">${t('ob.compDate')}</label>
                 <input type="date" id="competition_date" name="competition_date" required 
                     min="${todayLocal}" 
                     max="${maxLocal}">
             </div>
             
             <div id="pool-fields" style="margin-bottom: 1rem;">
-                <legend style="margin-bottom: 1rem;">Pool Events</legend>
+                <legend style="margin-bottom: 1rem;">${t('ob.poolEvents')}</legend>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
                     ${['50_free', '100_free', '200_free', '400_free', '800_free', '1500_free', '50_back', '100_back', '200_back', '50_breast', '100_breast', '200_breast', '50_fly', '100_fly', '200_fly', '100_im', '200_im', '400_im'].map(e => `
                         <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer;" onclick="pillClick(event, this)">
                             <input type="checkbox" name="pool_events" value="${e}" onchange="toggleEvent(this)">
-                            ${e.replace('_', ' ').toUpperCase()}
+                            ${obEventLabel(e)}
                         </label>
                     `).join('')}
                 </div>
@@ -276,7 +282,7 @@ function competitionStep(app) {
             
             <div id="ow-fields" style="display: none; margin-bottom: 1rem;">
                 <div class="grid" style="margin-bottom: 1rem;">
-                    <label for="ow_distance_km">Distance (km)</label>
+                    <label for="ow_distance_km">${t('ob.distance')}</label>
                     <select id="ow_distance_km" name="ow_distance_km">
                         <option value="1.5">1.5 km</option>
                         <option value="3">3 km</option>
@@ -287,28 +293,28 @@ function competitionStep(app) {
                 </div>
                 
                 <div class="grid" style="margin-bottom: 1rem;">
-                    <label for="ow_conditions">Expected Conditions</label>
+                    <label for="ow_conditions">${t('ob.conditions')}</label>
                     <select id="ow_conditions" name="ow_conditions">
-                        <option value="pool_like">Pool-like (calm)</option>
-                        <option value="choppy" selected>Choppy</option>
-                        <option value="cold">Cold water</option>
-                        <option value="warm">Warm water</option>
+                        <option value="pool_like">${t('ob.cond.pool')}</option>
+                        <option value="choppy" selected>${t('ob.cond.choppy')}</option>
+                        <option value="cold">${t('ob.cond.cold')}</option>
+                        <option value="warm">${t('ob.cond.warm')}</option>
                     </select>
                 </div>
             </div>
             
             <div class="grid" style="margin-bottom: 1rem;">
-                <label for="strength_days_per_week">Strength Sessions per Week (max 4, may share a day with swim)</label>
+                <label for="strength_days_per_week">${t('ob.strWeek')}</label>
                 <input type="number" id="strength_days_per_week" name="strength_days_per_week" min="1" max="4" value="2" required>
             </div>
 
             <div class="grid" style="margin-bottom: 1rem;">
-                <label>Strength days (optional — leave empty for automatic, non-swim days first)</label>
+                <label>${t('ob.strDaysOpt')}</label>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                    ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => `
+                    ${['prof.mon', 'prof.tue', 'prof.wed', 'prof.thu', 'prof.fri', 'prof.sat', 'prof.sun'].map((d, i) => `
                         <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer;" onclick="pillClick(event, this)">
                             <input type="checkbox" name="strength_days" value="${i}" onchange="toggleDay(this)">
-                            ${d}
+                            ${t(d)}
                         </label>
                     `).join('')}
                 </div>
@@ -324,11 +330,11 @@ function confirmStep(app) {
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
-            <h3>All Set!</h3>
+            <h3>${t('ob.allSet')}</h3>
             <p style="color: var(--muted-color); margin-bottom: 2rem;">
-                Your profile is ready. We'll generate your personalized macrocycle based on your competition goal.
+                ${t('ob.readyText')}
             </p>
-            <button class="primary" id="generate-btn" onclick="completeOnboarding()">Generate My Plan</button>
+            <button class="primary" id="generate-btn" onclick="completeOnboarding()">${t('ob.generate')}</button>
         </div>
     `;
 }
@@ -373,8 +379,7 @@ function validateStep(step) {
         if ((lo != null && v < lo) || (hi != null && v > hi)) {
             field.focus();
             field.style.borderColor = 'var(--error-color)';
-            window.app.showError(
-                `${field.name.replaceAll('_', ' ')} must be between ${field.min || '…'} and ${field.max || '…'}.`);
+            window.app.showError(t('ob.rangeErr', { name: field.name.replaceAll('_', ' '), min: field.min || '…', max: field.max || '…' }));
             return false;
         }
         field.style.borderColor = '';
@@ -388,7 +393,7 @@ function validateStep(step) {
             const want = parseInt(Array.isArray(savedPrev.swim_days_per_week)
                 ? savedPrev.swim_days_per_week[0] : savedPrev.swim_days_per_week);
             if (want && pickedDays !== want) {
-                window.app.showError(`Select exactly ${want} training days (you asked for ${want} swim days).`);
+                window.app.showError(t('ob.exactDays', { n: want }));
                 return false;
             }
         }
@@ -396,7 +401,7 @@ function validateStep(step) {
         if (step === 4 && pickedStr) {
             const wantS = parseInt(form.querySelector('[name="strength_days_per_week"]')?.value);
             if (wantS && pickedStr !== wantS) {
-                window.app.showError(`Pick exactly ${wantS} strength days (or none for automatic).`);
+                window.app.showError(t('ob.exactStr', { n: wantS }));
                 return false;
             }
         }
@@ -446,7 +451,7 @@ function updateCssPreview() {
     const t400 = secs(document.getElementById('css_400_min')?.value, document.getElementById('css_400_sec')?.value);
     const t200 = secs(document.getElementById('css_200_min')?.value, document.getElementById('css_200_sec')?.value);
     const css = calcCssPace(t400, t200);
-    el.textContent = css ? `Your CSS: ${Math.floor(css / 60)}:${String(Math.round(css % 60)).padStart(2, '0')} /100m` : '';
+    el.textContent = css ? t('ob.cssYours', { pace: `${Math.floor(css / 60)}:${String(Math.round(css % 60)).padStart(2, '0')}` }) : '';
 }
 
 function updateVolumePreview() {
@@ -459,15 +464,16 @@ function updateVolumePreview() {
     const weekly = days * vol;
     const caps = { beginner: 12000, intermediate: 16000, advanced: 25000 };
     const cap = caps[level] || 16000;
-    el.textContent = `≈ ${weekly.toLocaleString()}m/week in Base` +
-        (weekly > cap ? ` — above the ${cap.toLocaleString()}m guideline for ${level}, consider lowering volume or days.` : ' — within guideline.');
+    const levelName = t('prof.' + level);
+    el.textContent = t('ob.volWeekly', { w: weekly.toLocaleString() }) +
+        (weekly > cap ? t('ob.volAbove', { cap: cap.toLocaleString(), level: levelName }) : t('ob.volWithin'));
     el.style.color = weekly > cap ? 'var(--warning-color)' : 'var(--muted-color)';
 }
 
 function resetGenBtn() {
     window._generating = false;
     const b = document.getElementById('generate-btn');
-    if (b) { b.disabled = false; b.textContent = 'Generate My Plan'; }
+    if (b) { b.disabled = false; b.textContent = t('ob.generate'); }
 }
 
 function completeOnboarding() {
@@ -475,7 +481,7 @@ function completeOnboarding() {
     if (window._generating) return;
     window._generating = true;
     const genBtn = document.getElementById('generate-btn');
-    if (genBtn) { genBtn.disabled = true; genBtn.textContent = 'Generating… (~30s, do not click again)'; }
+    if (genBtn) { genBtn.disabled = true; genBtn.textContent = t('ob.generating'); }
     // Validation exits below must call resetGenBtn(): otherwise the flag
     // stays stuck and every later tap dies silently (no server traffic).
     const saved = JSON.parse(localStorage.getItem('onboarding_data') || '{}');
@@ -492,26 +498,26 @@ function completeOnboarding() {
 
     // Validate required profile fields (avoid 422 from backend)
     if (!saved.level || !saved.swim_days_per_week || !saved.target_volume_per_session || !saved.session_duration_min) {
-        window.app.showError('Please complete Step 1 (profile) before generating your plan.');
+        window.app.showError(t('ob.errStep1'));
         window.location.hash = '#/onboarding?step=1';
         resetGenBtn();
         return;
     }
     if (!saved.competition_date || !saved.competition_type) {
-        window.app.showError('Please set a competition date and type (Step 4).');
+        window.app.showError(t('ob.errStep4'));
         window.location.hash = '#/onboarding?step=4';
         resetGenBtn();
         return;
     }
     const poolEvents = saved.pool_events ? (Array.isArray(saved.pool_events) ? saved.pool_events : [saved.pool_events]) : [];
     if (saved.competition_type === 'pool' && poolEvents.length === 0) {
-        window.app.showError('Select at least one pool event.');
+        window.app.showError(t('ob.errPool'));
         window.location.hash = '#/onboarding?step=4';
         resetGenBtn();
         return;
     }
     if (saved.competition_type === 'open_water' && !saved.ow_distance_km) {
-        window.app.showError('Select an open-water distance.');
+        window.app.showError(t('ob.errOW'));
         window.location.hash = '#/onboarding?step=4';
         resetGenBtn();
         return;
@@ -542,7 +548,7 @@ function completeOnboarding() {
             const tierLevel = { 1: 'beginner', 2: 'intermediate', 3: 'advanced' }[tierInfo.tier];
             if (tierLevel && tierLevel !== saved.level) {
                 saved.level = tierLevel; // tier applies (approved)
-                tierNotice = `Level calibrated by ML to ${tierLevel} (tier ${tierInfo.tier}).`;
+                tierNotice = t('ob.levelCal', { level: t('prof.' + tierLevel), tier: tierInfo.tier });
             }
             if (window.saveTierAssessment) {
                 saveTierAssessment({ tier: tierInfo.tier, cssPace, modelVersion: tierInfo.modelVersion });
@@ -614,7 +620,7 @@ function completeOnboarding() {
                 .then(() => window.app.loadCompetition().catch(() => {}))
                 .then(() => {
                     window.app.updateNav();
-                    window.app.showSuccess(tierNotice || 'Setup complete! Generating your macrocycle...');
+                    window.app.showSuccess(tierNotice || t('ob.setupDone'));
                     setTimeout(() => { window.location.hash = '#/dashboard'; }, 900);
                 });
         })
