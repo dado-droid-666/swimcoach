@@ -99,7 +99,7 @@ async function renderDashboard(app) {
                                     <span class="tipo-badge tipo-alberca">${t('dash.swimBadge')}</span>
                                     <span class="total">${todayPlan.swim.total_meters.toLocaleString()}m</span>
                                 </div>
-                                <h2>${todayPlan.swim.focus}</h2>
+                                <h2>${focusText(todayPlan.swim.focus)}</h2>
                                 ${cssLine}
                                 <div style="font-size: 0.875rem; color: var(--muted-color);">
                                     ${todayPlan.swim.main_set?.length || 0} ${t('dash.sets')} • ${app.formatDuration(todayPlan.swim.estimated_duration_min)}
@@ -112,7 +112,7 @@ async function renderDashboard(app) {
                                     <span class="tipo-badge tipo-fuerza">${t('dash.strengthBadge')}</span>
                                     <span class="total">${todayPlan.strength.exercises?.length || 0} ${t('dash.exercises')}</span>
                                 </div>
-                                <h2>${todayPlan.strength.focus}</h2>
+                                <h2>${focusText(todayPlan.strength.focus)}</h2>
                                 <div style="font-size: 0.875rem; color: var(--muted-color);">
                                     ${app.formatDuration(todayPlan.strength.estimated_duration_min)} ${t('dash.estimated')}
                                 </div>

@@ -319,6 +319,7 @@ class App {
 
     // Helper
     showError(message) {
+        message = tr(message);
         const alert = document.createElement('div');
         alert.className = 'alert alert-error';
         alert.style.cssText = 'padding: 1rem; background: var(--error-background); color: var(--error-color); border-radius: 0.5rem; margin-bottom: 1rem;';

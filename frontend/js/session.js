@@ -25,7 +25,7 @@ const FOCUS_TERMS = {
 };
 
 function focusText(text) {
-    let out = String(text || '');
+    let out = tr(String(text || ''));
     Object.keys(FOCUS_TERMS).sort((a, b) => b.length - a.length).forEach(term => {
         out = out.split(term).join(t(FOCUS_TERMS[term]));
     });
@@ -93,7 +93,7 @@ async function renderSession(app, dateParam) {
             <header style="margin-bottom: 1rem;">
                 <div class="topbar"><a href="#/dashboard" class="secondary" style="text-decoration: none; font-size: 0.875rem;">← ${t('nav.dashboard')}</a><a href="#/week?start=${mondayISO(date)}" style="font-size: 0.875rem;">${t('bottom.week')} →</a></div>
                 <h1 style="margin: 0.5rem 0 0;">${dayName}</h1>
-                <p style="color: var(--muted-color); margin: 0;">${swim?.phase_name || strength?.phase_name || t('sess.training')} • ${t('sess.week')} ${swim?.week_relative || strength?.week_relative || '?'}</p>
+                <p style="color: var(--muted-color); margin: 0;">${phaseLabel(swim?.phase_name || strength?.phase_name) || t('sess.training')} • ${t('sess.week')} ${swim?.week_relative || strength?.week_relative || '?'}</p>
             </header>
 
             <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
@@ -244,7 +244,7 @@ function renderSwimTab(swim) {
                     <h3 style="margin: 0 0 0.5rem; color: var(--primary);">🏁 ${t('sess.warmup')} (${swim.warmup?.meters || 0}m)</h3>
                     ${swim.warmup?.drills?.length ? `
                         <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: var(--muted-color);">
-                            ${swim.warmup.drills.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
+                            ${swim.warmup.drills.map(d => `<li>${escapeHtml(tr(d))}</li>`).join('')}
                         </ul>
                         ${legendHtml(swim.warmup.legend)}
                     ` : `<p style="margin: 0; color: var(--muted-color);">${escapeHtml(swim.warmup?.description || '—')}</p>`}
@@ -261,26 +261,26 @@ function renderSwimTab(swim) {
                                 const core = seg.distance
                                     ? `${seg.reps}×${seg.distance}m`
                                     : `${seg.minutes}min`;
-                                return `${core}${seg.label ? ` ${seg.label}` : ''} = ${seg.meters}m`;
+                                return `${core}${seg.label ? ` ${tr(seg.label)}` : ''} = ${seg.meters}m`;
                             }).join(' · ')
                             : '';
                         const setTotal = set.meters || (set.reps && set.distance ? set.reps * set.distance : 0);
                         return `
                         <article class="card" style="margin-bottom: 0.75rem; padding: 1rem;">
                             <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <h4 style="margin: 0;">${t('sess.set')} ${i + 1}: ${set.description}</h4>
+                                <h4 style="margin: 0;">${t('sess.set')} ${i + 1}: ${escapeHtml(tr(set.description))}</h4>
                                 <span style="background: var(--primary-background); color: var(--primary); padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem;">${set.css_zone || set.intensity_zone || 'Z2'}</span>
                             </header>
                             ${breakdown ? `<p style="margin: 0 0 0.5rem; font-size: 0.8rem; color: var(--muted-color);">${breakdown}</p>` : ''}
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; font-size: 0.875rem; color: var(--muted-color);">
-                                <div><strong>${t('sess.setTotal')}: ${setTotal}m</strong> ${set.stroke || ''}</div>
+                                <div><strong>${t('sess.setTotal')}: ${setTotal}m</strong> ${escapeHtml(tr(set.stroke || ''))}</div>
                                 <div>${t('sess.rest')}: ${set.rest_seconds}s</div>
                                 <div>${t('sess.pace')}: ${set.target_pace_per_100 ? formatPace(set.target_pace_per_100) : '—'}</div>
                                 <div style="white-space: nowrap;">${t('sess.equipment')}: ${escapeHtml(equipmentLabel(set.equipment))}</div>
                                 ${set.target_spm ? `<div style="grid-column: 1 / -1;">${rateText(set)}</div>` : ''}
                             </div>
                             ${zoneGuideHtml(set.css_zone || set.intensity_zone)}
-                            ${set.notes ? `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">${escapeHtml(set.notes)}</p>` : ''}
+                            ${set.notes ? `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">${escapeHtml(tr(set.notes))}</p>` : ''}
                         </article>
                     `;
                     }).join('') || `<p style="color: var(--muted-color);">${t('sess.noSets')}</p>`}
@@ -290,7 +290,7 @@ function renderSwimTab(swim) {
                     <h3 style="margin: 0 0 0.5rem; color: var(--primary);">🧘 ${t('sess.cooldown')} (${swim.cooldown?.meters || 0}m)</h3>
                     ${swim.cooldown?.lines?.length ? `
                         <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: var(--muted-color);">
-                            ${swim.cooldown.lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
+                            ${swim.cooldown.lines.map(l => `<li>${escapeHtml(tr(l))}</li>`).join('')}
                         </ul>
                         ${legendHtml(swim.cooldown.legend)}
                     ` : `<p style="margin: 0; color: var(--muted-color);">${escapeHtml(swim.cooldown?.description || '—')}</p>`}
@@ -325,7 +325,7 @@ function renderStrengthTab(strength) {
                     <article class="card" style="margin-bottom: 0.75rem; padding: 1rem;">
                         <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <div>
-                                <h4 style="margin: 0;">${escapeHtml(ex.name)}</h4>
+                                <h4 style="margin: 0;">${escapeHtml(tr(ex.name))}</h4>
                                 <a href="${demoUrl(ex.name)}" target="_blank" rel="noopener" style="font-size: 0.8rem;">${t('sess.watchDemo')}</a>
                             </div>
                             <span style="background: var(--warning-background); color: var(--warning-color); padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; white-space: nowrap;">RPE ${ex.rpe}</span>
@@ -401,13 +401,14 @@ function rateText(set) {
 }
 
 function equipmentLabel(list) {
-    const items = (list || []).map(e => e === 'metronome' ? t('sess.metronomeName') : e);
+    const items = (list || []).map(e => I18N[currentLang]['prof.eq.' + e] ? t('prof.eq.' + e) : e);
     return items.length ? items.join(', ') : t('sess.noEquipment');
 }
 
 function legendHtml(items) {
     if (!items || !items.length) return '';
-    return `<ul style="margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--muted-color);">${items.map(line => {
+    return `<ul style="margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--muted-color);">${items.map(raw => {
+        const line = tr(raw);
         const i = line.indexOf(':');
         return i > 0
             ? `<li><strong>${escapeHtml(line.slice(0, i))}:</strong> ${escapeHtml(line.slice(i + 1).trim())}</li>`
@@ -436,7 +437,7 @@ function explainTempo(code) {
 
 function prettyProgression(text) {
     return text.replace(/90_90/g, '90/90').split(' → ')
-        .map(part => focusText(part.replace(/_/g, ' ')).replace(/^\w/, c => c.toUpperCase()))
+        .map(part => focusText(progPart(part)).replace(/^\w/, c => c.toUpperCase()))
         .join(' → ');
 }
 
@@ -457,29 +458,29 @@ let _timerLeft = 0;
 function buildPlayerBlocks(swim, strength) {
     const blocks = [];
     if (swim) {
-        if (swim.warmup) blocks.push({ kind: 'swim', tag: t('sess.warmup'), title: `${t('sess.warmup')} · ${swim.warmup.meters || 0}m`, desc: swim.warmup.description || t('sess.easySwim'), sub: (swim.warmup.drills || []).join(' · ') });
+        if (swim.warmup) blocks.push({ kind: 'swim', tag: t('sess.warmup'), title: `${t('sess.warmup')} · ${swim.warmup.meters || 0}m`, desc: tr(swim.warmup.description) || t('sess.easySwim'), sub: (swim.warmup.drills || []).map(d => tr(d)).join(' · ') });
         (swim.main_set || []).forEach((s, i) => {
             const segments = Array.isArray(s.segments) ? s.segments : [];
             const breakdown = segments.map(seg => {
                 const core = seg.distance
                     ? `${seg.reps}×${seg.distance}m`
                     : `${seg.minutes}min`;
-                return `${core}${seg.label ? ` ${seg.label}` : ''} = ${seg.meters}m`;
+                return `${core}${seg.label ? ` ${tr(seg.label)}` : ''} = ${seg.meters}m`;
             }).join(' · ');
             blocks.push({
                 kind: 'swim', tag: `${t('sess.mainSetTag', { i: i + 1, n: swim.main_set.length })}${s.css_zone ? ` · ${s.css_zone}` : ''}`,
-                title: s.description || `${t('sess.set')} ${i + 1}`,
+                title: tr(s.description) || `${t('sess.set')} ${i + 1}`,
                 desc: breakdown || `${t('sess.setTotalShort')} ${s.meters || 0}m`,
-                sub: [`${t('sess.rest')} ${s.rest_seconds || 0}s`, s.target_pace_per_100 ? `${t('sess.pace')} ${formatPace(s.target_pace_per_100)}` : null, (s.equipment || []).length ? `${t('sess.gear')}: ${equipmentLabel(s.equipment)}` : null, (s.stroke_rate_spm || s.target_spm) ? `${t('sess.targetRate')} ${s.stroke_rate_spm || s.target_spm} ${t('sess.strokesMin')} ${t('sess.bothArms')}` : null, s.notes || null].filter(Boolean).join(' · ')
+                sub: [`${t('sess.rest')} ${s.rest_seconds || 0}s`, s.target_pace_per_100 ? `${t('sess.pace')} ${formatPace(s.target_pace_per_100)}` : null, (s.equipment || []).length ? `${t('sess.gear')}: ${equipmentLabel(s.equipment)}` : null, (s.stroke_rate_spm || s.target_spm) ? `${t('sess.targetRate')} ${s.stroke_rate_spm || s.target_spm} ${t('sess.strokesMin')} ${t('sess.bothArms')}` : null, s.notes ? tr(s.notes) : null].filter(Boolean).join(' · ')
             });
         });
-        if (swim.cooldown) blocks.push({ kind: 'swim', tag: t('sess.cooldown'), title: `${t('sess.cooldown')} · ${swim.cooldown.meters || 0}m`, desc: swim.cooldown.description || t('eff.veryEasy') });
+        if (swim.cooldown) blocks.push({ kind: 'swim', tag: t('sess.cooldown'), title: `${t('sess.cooldown')} · ${swim.cooldown.meters || 0}m`, desc: tr(swim.cooldown.description) || t('eff.veryEasy') });
     }
     if (strength) {
         (strength.exercises || []).forEach((ex, i) => {
             blocks.push({
                 kind: 'strength', tag: `${t('sess.exerciseTag')} ${i + 1}/${strength.exercises.length}`,
-                title: ex.name, desc: `${ex.sets} ${t('sess.sets')} × ${ex.reps || (ex.duration + 's')}`,
+                title: tr(ex.name), desc: `${ex.sets} ${t('sess.sets')} × ${ex.reps || (ex.duration + 's')}`,
                 sub: [`${t('sess.rest')} ${ex.rest || 60}s`, explainTempo(ex.tempo) ? `${t('sess.tempo')}: ${explainTempo(ex.tempo)}` : null, rpeText(ex.rpe), ex.progression ? `${t('sess.progression')}: ${prettyProgression(ex.progression)}` : null].filter(Boolean).join(' · '),
                 rest: ex.rest || 60
             });
