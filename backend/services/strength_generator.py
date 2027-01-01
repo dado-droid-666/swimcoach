@@ -125,12 +125,12 @@ def generate_strength_session(
             rest = [e for e in salo_pool if e not in prehab]
             if prehab:
                 source_pools = [prehab] + source_pools + ([rest] if rest else [])
-                salo_notes.append("prehab Ch8")
+                salo_notes.append("shoulder prehab")
             elif salo_pool:
                 source_pools = [salo_pool] + source_pools
         elif salo_pool:
             source_pools = source_pools + [salo_pool]
-            salo_notes.append("core/power Salo")
+            salo_notes.append("core & power")
 
     # Interleave round-robin across each source (owned gear templates +
     # base) so every owned implement shows up instead of the first file
@@ -190,7 +190,7 @@ def generate_strength_session(
     if salo_notes:
         focus += f" + {'+'.join(salo_notes)}"
     if recovery and phase_name not in ("Taper", "Race"):
-        focus += " · recovery adaptativo"
+        focus += " · adaptive recovery"
 
     return {
         "date": session_date.isoformat(),

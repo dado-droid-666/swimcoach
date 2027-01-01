@@ -211,6 +211,7 @@ function renderSwimTab(swim) {
                         <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: var(--muted-color);">
                             ${swim.warmup.drills.map(d => `<li>${escapeHtml(d)}</li>`).join('')}
                         </ul>
+                        ${legendHtml(swim.warmup.legend)}
                     ` : `<p style="margin: 0; color: var(--muted-color);">${escapeHtml(swim.warmup?.description || '—')}</p>`}
                 </section>
                 
@@ -233,17 +234,17 @@ function renderSwimTab(swim) {
                         <article class="card" style="margin-bottom: 0.75rem; padding: 1rem;">
                             <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <h4 style="margin: 0;">Set ${i + 1}: ${set.description}</h4>
-                                <span style="background: var(--primary-background); color: var(--primary); padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem;">${set.intensity_zone || 'Z2'}</span>
+                                <span style="background: var(--primary-background); color: var(--primary); padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem;">${set.css_zone || set.intensity_zone || 'Z2'}</span>
                             </header>
                             ${breakdown ? `<p style="margin: 0 0 0.5rem; font-size: 0.8rem; color: var(--muted-color);">${breakdown}</p>` : ''}
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; font-size: 0.875rem; color: var(--muted-color);">
                                 <div><strong>Set total: ${setTotal}m</strong> ${set.stroke || ''}</div>
                                 <div>Rest: ${set.rest_seconds}s</div>
                                 <div>Pace: ${set.target_pace_per_100 ? formatPace(set.target_pace_per_100) : '—'}</div>
-                                <div>Equip: ${set.equipment?.join(', ') || 'None'}</div>
-                                ${set.css_zone ? `<div><span class="tipo-badge tipo-alberca">${set.css_zone}</span></div>` : ''}
-                                ${set.stroke_rate_spm ? `<div>⏱️ Rate: <strong>${set.stroke_rate_spm} SPM</strong> (metronome)</div>` : (set.target_spm ? `<div>Tempo guide: ${set.target_spm} SPM</div>` : '')}
+                                <div style="white-space: nowrap;">Equipment: ${escapeHtml(equipmentLabel(set.equipment))}</div>
+                                ${set.target_spm ? `<div style="grid-column: 1 / -1;">${rateText(set)}</div>` : ''}
                             </div>
+                            ${zoneGuideHtml(set.css_zone || set.intensity_zone)}
                             ${set.notes ? `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">${escapeHtml(set.notes)}</p>` : ''}
                         </article>
                     `;
@@ -256,6 +257,7 @@ function renderSwimTab(swim) {
                         <ul style="margin: 0.5rem 0 0; padding-left: 1.5rem; color: var(--muted-color);">
                             ${swim.cooldown.lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
                         </ul>
+                        ${legendHtml(swim.cooldown.legend)}
                     ` : `<p style="margin: 0; color: var(--muted-color);">${escapeHtml(swim.cooldown?.description || '—')}</p>`}
                 </section>
                 
@@ -283,18 +285,23 @@ function renderStrengthTab(strength) {
                     </div>
                 </header>
                 
+                <p style="margin: 0 0 0.75rem; font-size: 0.8rem; color: var(--muted-color);">RPE is effort from 1 to 10. Reps left in reserve is how many more reps you could still do with good form.</p>
                 ${strength.exercises?.map((ex, i) => `
                     <article class="card" style="margin-bottom: 0.75rem; padding: 1rem;">
                         <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <h4 style="margin: 0;">${escapeHtml(ex.name)}</h4>
-                            <span style="background: var(--warning-background); color: var(--warning-color); padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem;">RPE ${ex.rpe}</span>
+                            <div>
+                                <h4 style="margin: 0;">${escapeHtml(ex.name)}</h4>
+                                <a href="${demoUrl(ex.name)}" target="_blank" rel="noopener" style="font-size: 0.8rem;">▶ Watch demo (YouTube) ↗</a>
+                            </div>
+                            <span style="background: var(--warning-background); color: var(--warning-color); padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; white-space: nowrap;">RPE ${ex.rpe}</span>
                         </header>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; font-size: 0.875rem; color: var(--muted-color);">
                             <div><strong>${ex.sets} sets</strong> × ${ex.reps || ex.duration + 's'}</div>
                             <div>Rest: ${ex.rest}s</div>
-                            <div>Tempo: ${ex.tempo || '—'}</div>
+                            ${explainTempo(ex.tempo) ? `<div style="grid-column: 1 / -1;">Tempo: ${explainTempo(ex.tempo)}</div>` : ''}
+                            <div style="grid-column: 1 / -1;">${rpeText(ex.rpe)}</div>
                         </div>
-                        ${ex.progression ? `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">Progression: ${ex.progression}</p>` : ''}
+                        ${ex.progression ? `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">Progression: ${prettyProgression(ex.progression)}</p>` : ''}
                     </article>
                 `).join('') || '<p style="color: var(--muted-color);">No exercises defined</p>'}
                 
@@ -320,6 +327,96 @@ function effortText(rpe) {
     return `${label} effort · ${n} of 10`;
 }
 
+// Plain-language helpers for athletes training without a coach.
+const ZONE_GUIDE = {
+    Z1: { rpe: '2–3', hr: [50, 60], feel: 'very easy, you can talk in full sentences' },
+    Z2: { rpe: '4–5', hr: [60, 70], feel: 'easy, you can talk in short sentences' },
+    Z3: { rpe: '6–7', hr: [70, 80], feel: 'steady, only short answers' },
+    Z4: { rpe: '8–9', hr: [80, 90], feel: 'hard, a few words at most' },
+    Z5: { rpe: '9–10', hr: [90, 100], feel: 'maximal, no talking' }
+};
+
+function zoneBpm(hr) {
+    const age = window.app && window.app.state.profile ? window.app.state.profile.edad : null;
+    if (!age) return null;
+    const max = 208 - 0.7 * age;
+    return `${Math.round(max * hr[0] / 100)}–${Math.round(max * hr[1] / 100)}`;
+}
+
+function zoneGuideHtml(zone) {
+    const g = ZONE_GUIDE[zone];
+    if (!g) return '';
+    const bpm = zoneBpm(g.hr);
+    const hrText = bpm
+        ? `Heart rate about ${bpm} bpm (estimated from your age)`
+        : 'Add your age in Profile to see heart-rate ranges';
+    return `<p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--muted-color);">Effort ${g.rpe} of 10 · ${g.feel} · ${hrText}</p>`;
+}
+
+function strokesPer25(spm, paceSec) {
+    if (!spm || !paceSec) return null;
+    return Math.round(spm * paceSec * 0.25 / 60);
+}
+
+function rateText(set) {
+    const spm = set.stroke_rate_spm || set.target_spm;
+    const base = `Target rate: <strong>${spm} strokes/min</strong> (both arms)`;
+    if (set.stroke_rate_spm) {
+        return `${base}<br><span style="font-size: 0.8rem;">Metronome: Finis Tempo Trainer Pro, Mode 3 at ${spm}. One beep = one full stroke (both arms).</span>`;
+    }
+    const count = strokesPer25(spm, set.target_pace_per_100);
+    return `${base}${count ? `<br><span style="font-size: 0.8rem;">No metronome? Count about <strong>${count}</strong> strokes per 25 m (both arms) at this pace.</span>` : ''}`;
+}
+
+function equipmentLabel(list) {
+    const items = (list || []).map(e => e === 'metronome' ? 'Finis Tempo Trainer Pro (Mode 3)' : e);
+    return items.length ? items.join(', ') : 'No equipment';
+}
+
+function legendHtml(items) {
+    if (!items || !items.length) return '';
+    return `<ul style="margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--muted-color);">${items.map(t => {
+        const i = t.indexOf(':');
+        return i > 0
+            ? `<li><strong>${escapeHtml(t.slice(0, i))}:</strong> ${escapeHtml(t.slice(i + 1).trim())}</li>`
+            : `<li>${escapeHtml(t)}</li>`;
+    }).join('')}</ul>`;
+}
+
+const TEMPO_WORDS = {
+    hold: 'hold the position', slow: 'slow and controlled', controlled: 'controlled',
+    very_slow: 'very slow', explosive: 'explosive', fast: 'fast'
+};
+
+function explainTempo(code) {
+    if (!code) return null;
+    if (/^[0-9X]{4}$/i.test(code)) {
+        const [down, bottom, up, top] = code.toUpperCase().split('');
+        return [
+            down === 'X' ? 'lower fast' : `${down} s lowering`,
+            bottom === '0' ? 'no pause at the bottom' : `pause ${bottom} s at the bottom`,
+            up === 'X' ? 'lift explosively' : `${up} s lifting`,
+            top === '0' ? 'no pause at the top' : `pause ${top} s at the top`
+        ].join(' · ');
+    }
+    return TEMPO_WORDS[code] || code.replace(/_/g, ' ');
+}
+
+function prettyProgression(text) {
+    return text.replace(/90_90/g, '90/90').split(' → ')
+        .map(part => part.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase()))
+        .join(' → ');
+}
+
+function rpeText(rpe) {
+    const n = Number(rpe) || 0;
+    return `RPE ${n}/10 · about ${Math.max(0, 10 - n)} reps left in reserve`;
+}
+
+function demoUrl(name) {
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' exercise how to #shorts')}`;
+}
+
 // ---------- Guided player (fused from entrenamiento-app) ----------
 let _player = null;
 let _timerId = null;
@@ -341,7 +438,7 @@ function buildPlayerBlocks(swim, strength) {
                 kind: 'swim', tag: `Main set ${i + 1}/${swim.main_set.length}${s.css_zone ? ` · ${s.css_zone}` : ''}`,
                 title: s.description || `Set ${i + 1}`,
                 desc: breakdown || `Set total ${s.meters || 0}m`,
-                sub: [`Rest ${s.rest_seconds || 0}s`, s.target_pace_per_100 ? `Pace ${formatPace(s.target_pace_per_100)}` : null, (s.equipment || []).length ? `Gear: ${s.equipment.join(', ')}` : null, s.stroke_rate_spm ? `⏱️ ${s.stroke_rate_spm} SPM` : (s.target_spm ? `${s.target_spm} SPM` : null), s.notes || null].filter(Boolean).join(' · ')
+                sub: [`Rest ${s.rest_seconds || 0}s`, s.target_pace_per_100 ? `Pace ${formatPace(s.target_pace_per_100)}` : null, (s.equipment || []).length ? `Gear: ${s.equipment.join(', ')}` : null, (s.stroke_rate_spm || s.target_spm) ? `Rate ${s.stroke_rate_spm || s.target_spm} strokes/min (both arms)` : null, s.notes || null].filter(Boolean).join(' · ')
             });
         });
         if (swim.cooldown) blocks.push({ kind: 'swim', tag: 'Cooldown', title: `Cooldown · ${swim.cooldown.meters || 0}m`, desc: swim.cooldown.description || 'Very easy' });
@@ -351,7 +448,7 @@ function buildPlayerBlocks(swim, strength) {
             blocks.push({
                 kind: 'strength', tag: `Exercise ${i + 1}/${strength.exercises.length}`,
                 title: ex.name, desc: `${ex.sets} sets × ${ex.reps || (ex.duration + 's')}`,
-                sub: [`Rest ${ex.rest || 60}s`, ex.tempo ? `Tempo ${ex.tempo}` : null, `RPE ${ex.rpe}`, ex.progression || null].filter(Boolean).join(' · '),
+                sub: [`Rest ${ex.rest || 60}s`, explainTempo(ex.tempo) ? `Tempo: ${explainTempo(ex.tempo)}` : null, rpeText(ex.rpe), ex.progression ? `Progression: ${prettyProgression(ex.progression)}` : null].filter(Boolean).join(' · '),
                 rest: ex.rest || 60
             });
         });

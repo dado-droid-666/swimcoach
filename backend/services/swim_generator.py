@@ -57,10 +57,11 @@ def build_warmup(drills: List[Dict[str, Any]], target: int) -> Dict[str, Any]:
     """Warmup whose lines add up to exactly `target` meters.
 
     Each drill is reps x distance (reps capped at the library sets); whatever
-    is left over is an explicit easy swim line.
+    is left over is an explicit easy swim line. `legend` explains each drill.
     """
     lines: List[str] = []
     names: List[str] = []
+    legend: List[str] = []
     remaining = target
     for i, drill in enumerate(drills):
         dist = int(drill["dist"])
@@ -70,27 +71,50 @@ def build_warmup(drills: List[Dict[str, Any]], target: int) -> Dict[str, Any]:
             continue
         meters = reps * dist
         remaining -= meters
-        lines.append(f"{reps}x{dist} {drill['name']} = {meters}m")
+        lines.append(f"{reps}x{dist} m {drill['name']} = {meters} m")
         names.append(drill["name"])
+        legend.append(f"{drill['name']}: {drill.get('desc', '')}".strip())
     if remaining > 0:
-        lines.append(f"{remaining}m easy swim")
+        lines.append(f"{remaining} m easy freestyle = {remaining} m")
+        legend.append("Easy freestyle: relaxed swimming, nose breathing, long strokes.")
     return {
         "meters": target,
         "description": " + ".join(names) or "Easy swim",
         "drills": lines,
+        "legend": legend,
     }
 
 
-def build_cooldown(target: int) -> Dict[str, Any]:
-    """Cooldown lines that add up to exactly `target` meters."""
-    choice = 100 if target >= 200 else 0
-    lines = [f"{target - choice}m very easy"]
+def pick_cooldown_drill(drills: Dict[str, List[Dict[str, Any]]], phase_name: str,
+                        session_number: int) -> Optional[Dict[str, Any]]:
+    """Fixed cooldown drill for the session (no user choice). Uses a drill
+    whose distance divides 100 m so the 100 m block is exact."""
+    metered = [d for d in drills.get("technique", [])
+               if int(d.get("dist") or 0) > 0 and 100 % int(d["dist"]) == 0]
+    cands = [d for d in metered if phase_name in d.get("phases", [])] or metered
+    if not cands:
+        return None
+    return cands[session_number % len(cands)]
+
+
+def build_cooldown(target: int, drill: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Cooldown lines that add up to exactly `target` meters.
+
+    With 200 m or more, the last 100 m is a named drill (reps x distance).
+    """
+    choice = 100 if target >= 200 and drill else 0
+    lines = [f"{target - choice} m very easy freestyle = {target - choice} m"]
+    legend = ["Very easy freestyle: relaxed, nose breathing, long strokes."]
     if choice:
-        lines.append(f"{choice}m choice drill")
+        dist = int(drill["dist"])
+        reps = choice // dist
+        lines.append(f"{reps}x{dist} m {drill['name']} = {choice} m")
+        legend.append(f"{drill['name']}: {drill.get('desc', '')}".strip())
     return {
         "meters": target,
         "description": " + ".join(lines),
         "lines": lines,
+        "legend": legend,
     }
 
 
@@ -382,8 +406,6 @@ def generate_swim_session(
             if zone in ("Z4", "Z5") or scaled.get("css_zone") in ("Z4", "Z5") \
                     or scaled.get("stroke_rate_optional"):
                 scaled["stroke_rate_spm"] = suggest_stroke_rate(level, phase_name)
-                scaled["notes"] = ((scaled.get("notes") or "") + " | Tempo trainer @ "
-                                   f"{scaled['stroke_rate_spm']} SPM").strip(" |")
                 if "metronome" not in scaled.get("equipment", []):
                     scaled["equipment"] = list(scaled.get("equipment", [])) + ["metronome"]
                 break
@@ -396,7 +418,7 @@ def generate_swim_session(
                      + drill_blocks.get("kick", [])
                      + drill_blocks.get("technique", []))
     warmup = build_warmup(warmup_drills, warmup_meters)
-    cooldown = build_cooldown(cooldown_meters)
+    cooldown = build_cooldown(cooldown_meters, pick_cooldown_drill(load_drills(), phase_name, session_number))
     
     # Determine focus
     focus_map = {
@@ -413,7 +435,7 @@ def generate_swim_session(
     if recovery and phase_name not in ("Taper", "Race"):
         # Semana recovery adaptativa: carga de Taper aunque la fase diga otra.
         rpe_target = 4
-        focus = "Recovery adaptativo (feeling bajo)"
+        focus = "Adaptive recovery (low feeling)"
 
     actual_main = sum(s.get("meters", 0) for s in scaled_main)
     actual_total = warmup_meters + actual_main + cooldown_meters
