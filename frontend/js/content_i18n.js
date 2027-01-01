@@ -46,7 +46,7 @@ const CONTENT_ES = {
     "Threshold + Race pace": "Umbral + ritmo de competencia",
     "Race simulation + Sharpening": "Simulación de competencia + afinado",
     "General": "General",
-    "Split": "Parciales",
+    "Split": "División",
     "adaptive recovery": "recuperación adaptativa",
     "Adaptive recovery (low feeling)": "Recuperación adaptativa (sensación baja)",
     "shoulder prehab": "prehabilitación de hombro",
