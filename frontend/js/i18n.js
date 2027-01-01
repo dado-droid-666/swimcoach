@@ -207,7 +207,22 @@ const I18N = {
         'tour.d1t': 'Race countdown', 'tour.d1x': 'Days left until your competition, computed from your macrocycle.',
         'tour.d2t': 'Tier and target pace', 'tour.d2x': 'Your ML-calibrated tier and CSS target pace appear here when you take the swim test.',
         'tour.d3t': "Today's session", 'tour.d3x': "Jump straight into today's guided session, or log feedback for completed work.",
-        'tour.d4t': 'Retest reminder', 'tour.d4x': 'Every 6 weeks we ask for a fresh CSS test so zones and tiers stay accurate.'
+        'tour.d4t': 'Retest reminder', 'tour.d4x': 'Every 6 weeks we ask for a fresh CSS test so zones and tiers stay accurate.',
+        'priv.title': 'Privacy Policy', 'priv.updated': 'Last updated: September 30, 2026. Contact:', 'priv.and': 'and', 'priv.policy': 'Privacy Policy', 'priv.back': '← Back to home',
+        'priv.s1t': '1. What we collect', 'priv.s1': 'Account data (email, password hash), training profile (level, CSS test results, availability, equipment), generated plans, session feedback (RPE, completed distances) and optional per-exercise logs (weight, reps, effort). We do not collect payment card data directly. Payments are processed by MercadoPago.',
+        'priv.s2t': '2. How we use it', 'priv.s2': 'To generate and adapt your training plan, show your dashboard and week views, and improve pacing zones. Anonymous training data is used for research <strong>only with your explicit consent</strong> (opt-in).',
+        'priv.s3t': '3. Advertising and cookies: Google AdSense', 'priv.s3': 'MiBrazada shows ads on the free tier via Google AdSense. Google and its partners use cookies and similar technologies to serve personalized or non-personalized ads, measure performance and prevent fraud. Data collected may include cookie identifiers, IP address, device info and pages visited.',
+        'priv.s3a': 'Learn how Google uses data:', 'priv.s3b': 'Manage or opt out of personalized ads:', 'priv.s3c': 'Pro subscribers ($100 MXN/month) see no ads.',
+        'priv.s4t': '4. Third parties', 'priv.s4': 'Hosting and database (Render, Supabase), payments (MercadoPago). Each processes data under its own policy and only as needed to operate the service.',
+        'priv.s5t': '5. Your rights', 'priv.s5': 'You may request access, correction or deletion of your data at', 'priv.s5b': 'Deleting your account removes profile, plans and logs within 30 days, except anonymized research data previously consented.',
+        'priv.s6t': '6. Children', 'priv.s6': 'MiBrazada is not directed at children under 13. Accounts for minors require a parent or guardian.',
+        'terms.title': 'Terms of Service', 'terms.updated': 'Last updated: September 30, 2026.',
+        'terms.s1t': '1. Service', 'terms.s1': 'MiBrazada provides automated swim training plans for informational purposes. It is not medical advice. Consult a physician before starting intense exercise; stop and seek care if you feel pain, dizziness or unusual fatigue. Never swim alone in open water.',
+        'terms.s2t': '2. Plans and billing', 'terms.s2': 'The free tier includes training generation with ads and a 1-month free trial of Pro features where offered. Pro ($100 MXN/month, via MercadoPago) removes ads and unlocks session rescheduling and week regeneration. You may cancel anytime; Pro stays active until the end of the billing period. Prices are in Mexican pesos, with taxes where applicable.',
+        'terms.s3t': '3. Acceptable use', 'terms.s3': 'One account per person. Do not share credentials, scrape, or misuse the service. We may suspend accounts for abuse or payment failure.',
+        'terms.s4t': '4. Intellectual property', 'terms.s4': 'The training methodology text, drill library and software are owned by MiBrazada. You may use generated plans for personal training.',
+        'terms.s5t': '5. Warranty and liability', 'terms.s5': 'The service is provided "as is" without warranties. To the maximum extent permitted by law, MiBrazada is not liable for injuries or indirect damages from following generated plans. You train at your own risk.',
+        'terms.s6t': '6. Contact and governing law', 'terms.s6a': 'Contact', 'terms.s6b': 'These terms are governed by the laws of Mexico. Disputes are resolved in the competent courts of Mexico City unless mandatory consumer rules provide otherwise.'
     },
     es: {
         'nav.dashboard': 'Panel',
@@ -415,7 +430,22 @@ const I18N = {
         'tour.d1t': 'Cuenta regresiva', 'tour.d1x': 'Días que faltan para tu competencia, calculados desde tu macrociclo.',
         'tour.d2t': 'Nivel y ritmo objetivo', 'tour.d2x': 'Tu nivel calibrado con ML y tu ritmo objetivo CSS aparecen aquí cuando haces la prueba de natación.',
         'tour.d3t': 'Sesión de hoy', 'tour.d3x': 'Entra directo a la sesión guiada de hoy o registra comentarios de lo que completaste.',
-        'tour.d4t': 'Recordatorio de prueba', 'tour.d4x': 'Cada 6 semanas te pedimos una nueva prueba CSS para que tus zonas y niveles sigan siendo precisos.'
+        'tour.d4t': 'Recordatorio de prueba', 'tour.d4x': 'Cada 6 semanas te pedimos una nueva prueba CSS para que tus zonas y niveles sigan siendo precisos.',
+        'priv.title': 'Política de privacidad', 'priv.updated': 'Última actualización: 30 de septiembre de 2026. Contacto:', 'priv.and': 'y', 'priv.policy': 'Política de privacidad', 'priv.back': '← Volver al inicio',
+        'priv.s1t': '1. Qué recopilamos', 'priv.s1': 'Datos de la cuenta (correo, hash de la contraseña), perfil de entrenamiento (nivel, resultados de la prueba CSS, disponibilidad, equipo), planes generados, comentarios de sesiones (RPE, distancias completadas) y, de forma opcional, registros por ejercicio (peso, repeticiones, esfuerzo). No recopilamos datos de tarjetas de pago directamente: los pagos los procesa MercadoPago.',
+        'priv.s2t': '2. Cómo los usamos', 'priv.s2': 'Para generar y adaptar tu plan de entrenamiento, mostrar tu panel y tus vistas semanales, y mejorar las zonas de ritmo. Los datos de entrenamiento anónimos se usan para investigación <strong>solo con tu consentimiento explícito</strong> (opt-in).',
+        'priv.s3t': '3. Publicidad y cookies: Google AdSense', 'priv.s3': 'MiBrazada muestra anuncios en el plan gratuito a través de Google AdSense. Google y sus socios usan cookies y tecnologías similares para mostrar anuncios personalizados o no personalizados, medir el rendimiento y prevenir fraudes. Los datos recopilados pueden incluir identificadores de cookies, dirección IP, información del dispositivo y páginas visitadas.',
+        'priv.s3a': 'Conoce cómo Google usa los datos:', 'priv.s3b': 'Administra o desactiva los anuncios personalizados:', 'priv.s3c': 'Los suscriptores Pro ($100 MXN/mes) no ven anuncios.',
+        'priv.s4t': '4. Terceros', 'priv.s4': 'Alojamiento y base de datos (Render, Supabase), pagos (MercadoPago). Cada uno procesa los datos bajo su propia política y solo en la medida necesaria para operar el servicio.',
+        'priv.s5t': '5. Tus derechos', 'priv.s5': 'Puedes solicitar el acceso, la corrección o la eliminación de tus datos en', 'priv.s5b': 'Al eliminar tu cuenta se borran tu perfil, planes y registros en un plazo de 30 días, salvo los datos de investigación anonimizados a los que diste consentimiento antes.',
+        'priv.s6t': '6. Menores de edad', 'priv.s6': 'MiBrazada no está dirigida a menores de 13 años. Las cuentas de menores requieren la supervisión de un padre, madre o tutor.',
+        'terms.title': 'Términos del servicio', 'terms.updated': 'Última actualización: 30 de septiembre de 2026.',
+        'terms.s1t': '1. Servicio', 'terms.s1': 'MiBrazada ofrece planes automáticos de entrenamiento de natación con fines informativos. No es consejo médico. Consulta a un médico antes de iniciar ejercicio intenso; detente y busca atención si sientes dolor, mareo o fatiga inusual. Nunca nades solo en aguas abiertas.',
+        'terms.s2t': '2. Planes y cobro', 'terms.s2': 'El plan gratuito incluye la generación de entrenamientos con anuncios y una prueba gratuita de 1 mes de las funciones Pro donde se ofrezca. Pro ($100 MXN/mes, vía MercadoPago) quita los anuncios y desbloquea la reprogramación de sesiones y la regeneración semanal. Puedes cancelar en cualquier momento; Pro sigue activo hasta el final del periodo de cobro. Los precios están en pesos mexicanos, más impuestos cuando aplique.',
+        'terms.s3t': '3. Uso aceptable', 'terms.s3': 'Una cuenta por persona. No compartas tus credenciales, no extraigas datos del servicio ni lo uses indebidamente. Podemos suspender cuentas por abuso o falta de pago.',
+        'terms.s4t': '4. Propiedad intelectual', 'terms.s4': 'El texto de la metodología de entrenamiento, la biblioteca de drills y el software son propiedad de MiBrazada. Puedes usar los planes generados para tu entrenamiento personal.',
+        'terms.s5t': '5. Garantía y responsabilidad', 'terms.s5': 'El servicio se ofrece "tal cual", sin garantías. En la medida máxima que permita la ley, MiBrazada no es responsable de lesiones ni de daños indirectos derivados de seguir los planes generados. Entrenas bajo tu propio riesgo.',
+        'terms.s6t': '6. Contacto y legislación aplicable', 'terms.s6a': 'Contacto', 'terms.s6b': 'Estos términos se rigen por las leyes de México. Las controversias se resuelven ante los tribunales competentes de la Ciudad de México, salvo que las normas obligatorias de protección al consumidor dispongan otra cosa.'
     }
 };
 

@@ -76,26 +76,26 @@ function renderLanding(app) {
 function renderPrivacy(app) {
     document.getElementById('app').innerHTML = `
         <div style="max-width: 760px; margin: 0 auto; padding: 1rem 0 3rem; line-height: 1.7;">
-            <h1>Privacy Policy</h1>
-            <p style="color: var(--muted-color);">Last updated: September 30, 2026. Contact: <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a></p>
-            <h2>1. What we collect</h2>
-            <p>Account data (email, password hash), training profile (level, CSS test results, availability, equipment), generated plans, session feedback (RPE, completed distances) and optional per-exercise logs (weight, reps, effort). We do not collect payment card data directly — payments are processed by MercadoPago.</p>
-            <h2>2. How we use it</h2>
-            <p>To generate and adapt your training plan, show your dashboard and week views, and improve pacing zones. Anonymous training data is used for research <strong>only with your explicit consent</strong> (opt-in).</p>
-            <h2>3. Advertising and cookies — Google AdSense</h2>
-            <p>MiBrazada shows ads on the free tier via Google AdSense. Google and its partners use cookies and similar technologies to serve personalized or non-personalized ads, measure performance and prevent fraud. Data collected may include cookie identifiers, IP address, device info and pages visited.</p>
+            <h1>${t('priv.title')}</h1>
+            <p style="color: var(--muted-color);">${t('priv.updated')} <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a></p>
+            <h2>${t('priv.s1t')}</h2>
+            <p>${t('priv.s1')}</p>
+            <h2>${t('priv.s2t')}</h2>
+            <p>${t('priv.s2')}</p>
+            <h2>${t('priv.s3t')}</h2>
+            <p>${t('priv.s3')}</p>
             <ul>
-                <li>Learn how Google uses data: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</li>
-                <li>Manage or opt out of personalized ads: <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a> and <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener">aboutads.info/choices</a>.</li>
-                <li>Pro subscribers ($100 MXN/month) see no ads.</li>
+                <li>${t('priv.s3a')} <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a> ${t('priv.and')} <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">${t('priv.policy')}</a>.</li>
+                <li>${t('priv.s3b')} <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a> ${t('priv.and')} <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener">aboutads.info/choices</a>.</li>
+                <li>${t('priv.s3c')}</li>
             </ul>
-            <h2>4. Third parties</h2>
-            <p>Hosting and database (Render, Supabase), payments (MercadoPago). Each processes data under its own policy and only as needed to operate the service.</p>
-            <h2>5. Your rights</h2>
-            <p>You may request access, correction or deletion of your data at <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a>. Deleting your account removes profile, plans and logs within 30 days, except anonymized research data previously consented.</p>
-            <h2>6. Children</h2>
-            <p>MiBrazada is not directed at children under 13. Accounts for minors require a parent or guardian.</p>
-            <p><a href="#/">← Back to home</a></p>
+            <h2>${t('priv.s4t')}</h2>
+            <p>${t('priv.s4')}</p>
+            <h2>${t('priv.s5t')}</h2>
+            <p>${t('priv.s5')} <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a>. ${t('priv.s5b')}</p>
+            <h2>${t('priv.s6t')}</h2>
+            <p>${t('priv.s6')}</p>
+            <p><a href="#/">${t('priv.back')}</a></p>
         </div>
     `;
 }
@@ -103,21 +103,21 @@ function renderPrivacy(app) {
 function renderTerms(app) {
     document.getElementById('app').innerHTML = `
         <div style="max-width: 760px; margin: 0 auto; padding: 1rem 0 3rem; line-height: 1.7;">
-            <h1>Terms of Service</h1>
-            <p style="color: var(--muted-color);">Last updated: September 30, 2026.</p>
-            <h2>1. Service</h2>
-            <p>MiBrazada provides automated swim training plans for informational purposes. It is not medical advice. Consult a physician before starting intense exercise; stop and seek care if you feel pain, dizziness or unusual fatigue. Never swim alone in open water.</p>
-            <h2>2. Plans and billing</h2>
-            <p>Free tier includes training generation with ads and a 1-month free trial of Pro features where offered. Pro ($100 MXN/month, via MercadoPago) removes ads and unlocks session rescheduling and week regeneration. You may cancel anytime; Pro stays active until the end of the billing period. Prices in Mexican pesos, taxes where applicable.</p>
-            <h2>3. Acceptable use</h2>
-            <p>One account per person; do not share credentials, scrape, or misuse the service. We may suspend accounts for abuse or payment failure.</p>
-            <h2>4. Intellectual property</h2>
-            <p>Training methodology text, drill library and software are owned by MiBrazada. You may use generated plans for personal training.</p>
-            <h2>5. Warranty and liability</h2>
-            <p>Service provided "as is" without warranties. To the maximum extent permitted by law, MiBrazada is not liable for injuries or indirect damages from following generated plans. You train at your own risk.</p>
-            <h2>6. Contact and governing</h2>
-            <p>Contact <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a>. These terms are governed by the laws of Mexico; disputes resolved in competent courts of Mexico City unless mandatory consumer rules provide otherwise.</p>
-            <p><a href="#/">← Back to home</a> · <a href="#/privacy">Privacy Policy</a></p>
+            <h1>${t('terms.title')}</h1>
+            <p style="color: var(--muted-color);">${t('terms.updated')}</p>
+            <h2>${t('terms.s1t')}</h2>
+            <p>${t('terms.s1')}</p>
+            <h2>${t('terms.s2t')}</h2>
+            <p>${t('terms.s2')}</p>
+            <h2>${t('terms.s3t')}</h2>
+            <p>${t('terms.s3')}</p>
+            <h2>${t('terms.s4t')}</h2>
+            <p>${t('terms.s4')}</p>
+            <h2>${t('terms.s5t')}</h2>
+            <p>${t('terms.s5')}</p>
+            <h2>${t('terms.s6t')}</h2>
+            <p>${t('terms.s6a')} <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a>. ${t('terms.s6b')}</p>
+            <p><a href="#/">${t('priv.back')}</a> · <a href="#/privacy">${t('footer.privacy')}</a></p>
         </div>
     `;
 }
