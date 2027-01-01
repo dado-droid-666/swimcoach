@@ -34,11 +34,11 @@
             <li><strong><a class="brand-link" href="#/dashboard"><img class="brand-icon" src="/assets/icons/icon.svg" alt="">MiBrazada</a></strong></li>
         </ul>
         <ul id="nav-links" style="display: none;">
-            <li><a href="#/dashboard">Dashboard</a></li>
-            <li><a href="#/macrocycle">Macrocycle</a></li>
-            <li><a href="#/session/today">Today</a></li>
-            <li><a href="#/feedback">Feedback</a></li>
-            <li><a href="#/profile">Profile</a></li>
+            <li><a href="#/dashboard" data-i18n="nav.dashboard">Dashboard</a></li>
+            <li><a href="#/macrocycle" data-i18n="nav.macrocycle">Macrocycle</a></li>
+            <li><a href="#/session/today" data-i18n="nav.today">Today</a></li>
+            <li><a href="#/feedback" data-i18n="nav.feedback">Feedback</a></li>
+            <li><a href="#/profile" data-i18n="nav.profile">Profile</a></li>
         </ul>
         </div>
     </nav>
@@ -48,11 +48,11 @@
     </main>
 
     <nav class="bottomnav" id="bottomnav" style="display: none;">
-        <button class="navbtn" data-route="#/dashboard"><span class="ico">🏠</span>Today</button>
-        <button class="navbtn" data-route="#/week"><span class="ico">📅</span>Week</button>
-        <button class="navbtn" data-route="#/plan"><span class="ico">📊</span>Plan</button>
-        <button class="navbtn" data-route="#/feedback"><span class="ico">📝</span>Log</button>
-        <button class="navbtn" data-route="#/profile"><span class="ico">⚙️</span>Profile</button>
+        <button class="navbtn" data-route="#/dashboard"><span class="ico">🏠</span><span data-i18n="bottom.today">Today</span></button>
+        <button class="navbtn" data-route="#/week"><span class="ico">📅</span><span data-i18n="bottom.week">Week</span></button>
+        <button class="navbtn" data-route="#/plan"><span class="ico">📊</span><span data-i18n="bottom.plan">Plan</span></button>
+        <button class="navbtn" data-route="#/feedback"><span class="ico">📝</span><span data-i18n="bottom.log">Log</span></button>
+        <button class="navbtn" data-route="#/profile"><span class="ico">⚙️</span><span data-i18n="bottom.profile">Profile</span></button>
     </nav>
 
     <div id="flash-overlay" aria-hidden="true"></div>
@@ -81,9 +81,17 @@
     </div>
 
     <footer class="container" style="margin-top: 3rem; padding: 1rem; text-align: center; color: var(--muted-color); font-size: 0.875rem;">
-        MiBrazada v1.0 | <a href="#/upgrade">Upgrade to Pro</a> · <a href="#/">Home</a> · <a href="#/privacy">Privacy</a> · <a href="#/terms">Terms</a> · <a href="mailto:swimcoach.app@gmail.com">Contact</a>
+        MiBrazada v1.0 | <a href="#/upgrade" data-i18n="footer.upgrade">Upgrade to Pro</a> · <a href="#/" data-i18n="footer.home">Home</a> · <a href="#/privacy" data-i18n="footer.privacy">Privacy</a> · <a href="#/terms" data-i18n="footer.terms">Terms</a> · <a href="mailto:swimcoach.app@gmail.com" data-i18n="footer.contact">Contact</a>
+        <div style="margin-top: 0.5rem;">
+            <label for="lang-select" data-i18n="lang.label">Language</label>
+            <select id="lang-select" onchange="setLang(this.value)" style="width: auto; display: inline-block; padding: 0.25rem 0.5rem; margin-left: 0.25rem;">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+            </select>
+        </div>
     </footer>
 
+    <script src="/js/i18n.js"></script>
     <script src="/js/api.js"></script>
     <script src="/js/utils.js"></script>
     <script src="/js/public.js"></script>

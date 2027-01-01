@@ -8,54 +8,53 @@ function renderLanding(app) {
         <div style="max-width: 860px; margin: 0 auto; padding: 1rem 0 3rem;">
             <header style="text-align: center; margin: 2.5rem 0;">
                 <img src="/assets/icons/icon.svg" alt="MiBrazada" style="width: 88px; height: 88px; border-radius: 22px; box-shadow: var(--shadow-lg);">
-                <h1 style="margin: 1rem 0 0.5rem;">MiBrazada — Competition-focused swim periodization</h1>
+                <h1 style="margin: 1rem 0 0.5rem;">${t('land.title')}</h1>
                 <p style="color: var(--muted-color); font-size: 1.05rem; max-width: 640px; margin: 0.75rem auto;">
-                    Personalized swim training plans built around your goal race: CSS-based zones,
-                    strength with KB / TRX / bodyweight, and guided sessions with timer and RPE.
+                    ${t('land.heroText')}
                 </p>
                 <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.25rem; flex-wrap: wrap;">
-                    <a href="#/register" role="button" class="primary" style="text-decoration: none; padding: 0.75rem 1.5rem;">Start free — 1 month trial</a>
-                    <a href="#/login" role="button" class="secondary" style="text-decoration: none; padding: 0.75rem 1.5rem;">Log in</a>
+                    <a href="#/register" role="button" class="primary" style="text-decoration: none; padding: 0.75rem 1.5rem;">${t('land.start')}</a>
+                    <a href="#/login" role="button" class="secondary" style="text-decoration: none; padding: 0.75rem 1.5rem;">${t('login.submit')}</a>
                 </div>
-                <p style="font-size: 0.85rem; color: var(--muted-color);">Free trial included. Upgrade to Pro for $100 MXN/month.</p>
+                <p style="font-size: 0.85rem; color: var(--muted-color);">${t('land.freeNote')}</p>
             </header>
 
             <section class="card" style="padding: 1.5rem; margin-bottom: 1rem;">
-                <h2>How it works</h2>
+                <h2>${t('land.howTitle')}</h2>
                 <ol style="margin: 0; padding-left: 1.25rem; line-height: 1.7;">
-                    <li><strong>Tell us your level:</strong> 400m time or CSS test, swim days per week, available equipment, strength days.</li>
-                    <li><strong>Get your 6-week macrocycle:</strong> Base → Build → Peak → Taper → Race, with weekly volume matched to your level (up to 12k / 16k / 25k m).</li>
-                    <li><strong>Train guided:</strong> each swim session has warm-up with drills, main set by CSS zones Z1–Z5 with target paces and SPM, and cool-down. Strength sessions rotate A/B/C (Pull+Core TRX, Legs+Hips KB, Stamina BW).</li>
-                    <li><strong>Log and adapt:</strong> RPE and per-exercise effort feed progression. Retest CSS every 6 weeks.</li>
+                    <li><strong>${t('land.step1Title')}</strong> ${t('land.step1')}</li>
+                    <li><strong>${t('land.step2Title')}</strong> ${t('land.step2')}</li>
+                    <li><strong>${t('land.step3Title')}</strong> ${t('land.step3')}</li>
+                    <li><strong>${t('land.step4Title')}</strong> ${t('land.step4')}</li>
                 </ol>
             </section>
 
             <section class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
                 <article class="card" style="padding: 1.25rem;">
-                    <h3 style="margin-top: 0;">📐 CSS zones</h3>
-                    <p style="color: var(--muted-color); font-size: 0.95rem;">Z1 recovery through Z5 sprint, with paces derived from your critical swim speed. Every length is a multiple of 25m.</p>
+                    <h3 style="margin-top: 0;">📐 ${t('land.card1Title')}</h3>
+                    <p style="color: var(--muted-color); font-size: 0.95rem;">${t('land.card1')}</p>
                 </article>
                 <article class="card" style="padding: 1.25rem;">
-                    <h3 style="margin-top: 0;">🏋️ Strength that fits swimming</h3>
-                    <p style="color: var(--muted-color); font-size: 0.95rem;">Kettlebell, TRX and bodyweight templates, max 4 sessions/week, respecting your availability and AM/PM overlap.</p>
+                    <h3 style="margin-top: 0;">🏋️ ${t('land.card2Title')}</h3>
+                    <p style="color: var(--muted-color); font-size: 0.95rem;">${t('land.card2')}</p>
                 </article>
                 <article class="card" style="padding: 1.25rem;">
-                    <h3 style="margin-top: 0;">⏱️ Guided player</h3>
-                    <p style="color: var(--muted-color); font-size: 0.95rem;">Interval timer, metronome for stroke rate, drill library in warm-ups, and weekly Lun–Dom view with drag &amp; drop for Pro.</p>
+                    <h3 style="margin-top: 0;">⏱️ ${t('land.card3Title')}</h3>
+                    <p style="color: var(--muted-color); font-size: 0.95rem;">${t('land.card3')}</p>
                 </article>
             </section>
 
             <section class="card" style="padding: 1.5rem; margin-bottom: 1rem;">
-                <h2>Who is it for?</h2>
-                <p style="line-height: 1.7;">MiBrazada is for triathletes, open-water swimmers and pool competitors who want a structured plan without hiring a full-time coach. Beginners use technique-biased sets and conservative volume; advanced swimmers get threshold and VO2max work plus race-pace rehearsals. All plans respect rest days — recovery is part of the program.</p>
-                <h2>Frequently asked questions</h2>
-                <p><strong>Do I need equipment?</strong> No. Swim with any 25m/50m pool; strength adapts to what you have (KB, TRX, or bodyweight only).</p>
-                <p><strong>Is there a free plan?</strong> Yes. The free tier includes full training generation with ads. Pro ($100 MXN/month) removes ads, unlocks drag &amp; drop rescheduling and week regeneration.</p>
-                <p><strong>How is my data used?</strong> Training data improves your plan only. Anonymous data is used for research solely with your explicit consent. See <a href="#/privacy">Privacy Policy</a> and <a href="#/terms">Terms</a>.</p>
+                <h2>${t('land.forWho')}</h2>
+                <p style="line-height: 1.7;">${t('land.forWhoText')}</p>
+                <h2>${t('land.faqTitle')}</h2>
+                <p><strong>${t('land.equipment')}</strong> ${t('land.equipmentA')}</p>
+                <p><strong>${t('land.free')}</strong> ${t('land.freeA')}</p>
+                <p><strong>${t('land.data')}</strong> ${t('land.dataA')} <a href="#/privacy">${t('footer.privacy')}</a> ${t('land.and')} <a href="#/terms">${t('footer.terms')}</a>.</p>
             </section>
 
             <section style="text-align: center; margin-top: 1.5rem;">
-                <div style="font-size: 10px; color: var(--muted-color); text-transform: uppercase; letter-spacing: .08em;">Advertisement</div>
+                <div style="font-size: 10px; color: var(--muted-color); text-transform: uppercase; letter-spacing: .08em;">${t('land.ad')}</div>
                 <ins class="adsbygoogle"
                      style="display:block"
                      data-ad-client="ca-pub-4540036176937342"
@@ -65,8 +64,8 @@ function renderLanding(app) {
             </section>
 
             <footer style="text-align: center; margin-top: 2rem; color: var(--muted-color); font-size: 0.875rem;">
-                Contact: <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a> ·
-                <a href="#/privacy">Privacy</a> · <a href="#/terms">Terms</a>
+                ${t('footer.contact')}: <a href="mailto:swimcoach.app@gmail.com">swimcoach.app@gmail.com</a> ·
+                <a href="#/privacy">${t('footer.privacy')}</a> · <a href="#/terms">${t('footer.terms')}</a>
             </footer>
         </div>
     `;
