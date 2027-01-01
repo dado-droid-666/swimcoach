@@ -135,7 +135,7 @@ class App {
         if (bottom) {
             // NOTE: '#/' must be exact-match — startsWith('#/') is true for
             // every hash (e.g. '#/dashboard') and would hide the bottomnav.
-            const publicPrefixes = ['#/login', '#/register', '#/onboarding', '#/privacy', '#/terms'];
+            const publicPrefixes = ['#/login', '#/register', '#/onboarding', '#/privacy', '#/terms', '#/forgot-password', '#/reset-password'];
             const hash = window.location.hash || '#/';
             const isPublic = hash === '#/' || hash === '#' ||
                 publicPrefixes.some(r => hash.startsWith(r));
@@ -219,6 +219,8 @@ class App {
         // and every path starts with '/', so it would swallow all routes.
         const routes = {
             '/login': () => this.renderLogin(),
+            '/forgot-password': () => this.renderForgotPassword(),
+            '/reset-password': () => this.renderResetPassword(),
             '/register': () => this.renderRegister(),
             '/onboarding': () => this.renderOnboarding(),
             '/dashboard': () => this.renderDashboard(),
@@ -305,6 +307,8 @@ class App {
     renderPrivacy() { renderPrivacy(this); }
     renderTerms() { renderTerms(this); }
     renderLogin() { renderLogin(this); }
+    renderForgotPassword() { renderForgotPassword(this); }
+    renderResetPassword() { renderResetPassword(this); }
     renderRegister() { renderRegister(this); }
     renderOnboarding() { renderOnboarding(this); }
     renderDashboard() { renderDashboard(this); }

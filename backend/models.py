@@ -63,6 +63,16 @@ class User(Base):
     push_subscriptions = relationship("PushSubscription", back_populates="user")
 
 
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    token_hash = Column(String(64), unique=True, nullable=False)  # sha256 of the emailed token; the raw token is never stored
+    created_at = Column(DateTime, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+
+
 class AthleteProfile(Base):
     __tablename__ = "athlete_profiles"
 

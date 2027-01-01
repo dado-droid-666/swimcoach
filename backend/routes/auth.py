@@ -1,19 +1,35 @@
+import hashlib
+import secrets
+from datetime import datetime, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from ..config import get_settings
 from ..database import get_db
-from ..models import User, SubscriptionTier
-from ..schemas import UserRegister, UserLogin, Token, UserResponse, PasswordChange, AdminResetRequest, AdminResetResponse
+from ..models import User, SubscriptionTier, PasswordResetToken
+from ..schemas import (
+    UserRegister, UserLogin, Token, UserResponse, PasswordChange, AdminResetRequest, AdminResetResponse,
+    ForgotPasswordRequest, ResetPasswordRequest,
+)
 from ..auth import (
     verify_password, get_password_hash, create_access_token, password_version,
     set_auth_cookie, clear_auth_cookie, get_current_user, require_admin
 )
 from ..services.rate_limit import login_limiter
+from ..services.email_service import send_password_reset_email
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 settings = get_settings()
+
+RESET_TOKEN_MINUTES = 30
+RESET_COOLDOWN_SECONDS = 120
+RESET_SENT_MESSAGE = "Si existe una cuenta con ese correo, te enviamos un enlace para restablecer la contraseña."
+
+
+def _hash_reset_token(raw: str) -> str:
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
@@ -90,6 +106,59 @@ def change_password(
     db.commit()
     token = create_access_token({"sub": user.id, "email": user.email, "pv": password_version(user)})
     set_auth_cookie(response, token)
+    return {"message": "Password updated"}
+
+
+@router.post("/forgot-password")
+def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Email a one-time reset link. The answer is the same whether or not the
+    account exists, so it cannot be used to discover registered emails."""
+    user = db.query(User).filter(User.email == data.email.strip()).first()
+    if user and user.is_active:
+        now = datetime.utcnow()
+        recent = (
+            db.query(PasswordResetToken)
+            .filter(PasswordResetToken.user_id == user.id,
+                    PasswordResetToken.created_at > now - timedelta(seconds=RESET_COOLDOWN_SECONDS))
+            .first()
+        )
+        if not recent:
+            db.query(PasswordResetToken).filter(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.used_at.is_(None),
+            ).update({"used_at": now}, synchronize_session=False)
+            raw = secrets.token_urlsafe(32)
+            db.add(PasswordResetToken(
+                user_id=user.id,
+                token_hash=_hash_reset_token(raw),
+                created_at=now,
+                expires_at=now + timedelta(minutes=RESET_TOKEN_MINUTES),
+            ))
+            db.commit()
+            link = f"{settings.frontend_url.rstrip('/')}/#/reset-password?token={raw}"
+            send_password_reset_email(user.email, link)
+    return {"message": RESET_SENT_MESSAGE}
+
+
+@router.post("/reset-password")
+def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
+    now = datetime.utcnow()
+    record = (
+        db.query(PasswordResetToken)
+        .filter(PasswordResetToken.token_hash == _hash_reset_token(data.token))
+        .first()
+    )
+    if not record or record.used_at is not None or record.expires_at < now:
+        raise HTTPException(status_code=400, detail="Reset link is invalid or has expired")
+    user = db.query(User).filter(User.id == record.user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=400, detail="Reset link is invalid or has expired")
+    user.hashed_password = get_password_hash(data.new_password)
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.user_id == user.id,
+        PasswordResetToken.used_at.is_(None),
+    ).update({"used_at": now}, synchronize_session=False)
+    db.commit()
     return {"message": "Password updated"}
 
 

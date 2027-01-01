@@ -1,6 +1,6 @@
 // MiBrazada Service Worker
 // Version: increment when updating static assets
-const CACHE_VERSION = 'v1.9.6';
+const CACHE_VERSION = 'v1.9.7';
 const STATIC_CACHE = `swimcoach-static-${CACHE_VERSION}`;
 const API_CACHE = `swimcoach-api-${CACHE_VERSION}`;
 const OFFLINE_CACHE = `swimcoach-offline-${CACHE_VERSION}`;
@@ -20,6 +20,7 @@ const STATIC_ASSETS = [
     '/js/utils.js',
     '/js/public.js',
     '/js/login.js',
+    '/js/password_reset.js',
     '/js/register.js',
     '/js/onboarding.js',
     '/js/macrocycle.js',

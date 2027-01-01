@@ -21,6 +21,7 @@ function renderLogin(app) {
                     <label for="login-password">${t('login.password')}</label>
                     <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="••••••••" oninput="hideFieldError('login-error')">
                     <p class="field-error" id="login-error"></p>
+                    <p style="text-align: right; margin: 0.5rem 0 0; font-size: 0.875rem;"><a href="#/forgot-password">${t('login.forgot')}</a></p>
                 </div>
                 <button type="submit" class="primary" id="login-submit" style="width: 100%;">${t('login.submit')}</button>
                 <p style="text-align: center; margin: 1rem 0 0; font-size: 0.875rem; color: var(--muted-color);">

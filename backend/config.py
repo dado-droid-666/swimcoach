@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # params MercadoPago appends. Empty = use frontend_url.
     mp_back_url: str = ""
 
+    resend_api_key: str = ""  # password-reset email (Resend); empty = emails not sent
+    email_from: str = "MiBrazada <no-reply@mibrazada.com>"  # domain must be verified in Resend
+
     adsense_client_id: str = ""
     adsense_slot_banner: str = ""
     adsense_slot_interstitial: str = ""
